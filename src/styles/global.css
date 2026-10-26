@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/inter";
+
+/* Laranja e marrom da loja + toques de CMYK de quem imprime */
+@theme {
+  --color-paper: #fbf6ef;
+  --color-ink: #2b1a10;
+  --color-ink-soft: #6e5c4f;
+  --color-line: #ecdfd0;
+  --color-orange: #f26b1d;
+  --color-orange-deep: #d04a06; /* laranja de botão: contraste AA com texto branco */
+  --color-orange-soft: #ffd2ad;
+  --color-amber: #ffb627;
+  --color-brown: #8a4f2a;
+  --color-cocoa: #3a2214;
+  --color-cyan: #00aeef;
+  --color-magenta: #ec008c;
+  --color-yellow: #ffe500;
+  --color-whatsapp: #25d366;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+  @keyframes bob {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-orange;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold transition active:scale-[.97];
+}
+
+@layer components {
+  .btn-primary {
+    @apply btn bg-orange-deep text-white hover:bg-brown;
+  }
+  .btn-whatsapp {
+    @apply btn bg-whatsapp text-ink hover:brightness-95;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-ink-soft;
+  }
+  /* "Grifado" com marca-texto */
+  .highlight {
+    background: linear-gradient(transparent 55%, var(--color-orange-soft) 55%, var(--color-orange-soft) 92%, transparent 92%);
+    padding-inline: 0.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

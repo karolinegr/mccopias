@@ -1,0 +1,52 @@
+---
+import Check from "@lucide/astro/icons/check";
+import ArrowRight from "@lucide/astro/icons/arrow-right";
+import HeroArt from "./HeroArt.astro";
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+import { site, highlights, whatsappLink } from "../config";
+---
+
+<section class="relative overflow-hidden">
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-16">
+    <div>
+      <p class="eyebrow">
+        <span class="size-2 rounded-full bg-orange"></span>
+        {site.tagline} · {site.address.city}/{site.address.state}
+      </p>
+      <h1 class="mt-5 text-[2.75rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
+        Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
+      </h1>
+      <p class="mt-5 max-w-md text-lg text-ink-soft">
+        Xerox, impressão colorida ou preto e branco, encadernação, plastificação e mais. Venha até a {site.name} ou peça seu orçamento pelo site ou WhatsApp.
+      </p>
+
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+        <a href="#orcamento" class="btn-primary group text-base" data-umami-event="botao-orcamento" data-umami-event-local="topo">
+          Pedir orçamento
+          <ArrowRight class="size-5 transition group-hover:translate-x-1" aria-hidden="true" />
+        </a>
+        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base" data-umami-event="whatsapp" data-umami-event-local="topo">
+          <WhatsAppIcon class="size-5" />
+          Mandar WhatsApp
+        </a>
+      </div>
+
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+        {
+          highlights.map((item) => (
+            <li class="flex items-center gap-1.5">
+              <Check class="size-4 text-orange-deep" stroke-width={3} aria-hidden="true" />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Ilustração (SVG leve, sem imagens pesadas) -->
+    <div class="mx-auto aspect-[12/11] w-full max-w-sm md:max-w-md">
+      <HeroArt />
+    </div>
+  </div>
+</section>
+

@@ -1,0 +1,20 @@
+---
+// Página de confirmação usada quando o navegador envia o formulário sem JavaScript
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import CircleCheck from "@lucide/astro/icons/circle-check";
+---
+
+<Layout title="Pedido enviado" noindex>
+  <Header />
+  <main class="mx-auto grid min-h-[70vh] max-w-md place-content-center px-4 text-center">
+    <span class="mx-auto grid size-16 place-items-center rounded-full bg-whatsapp/15">
+      <CircleCheck class="size-8 text-whatsapp" aria-hidden="true" />
+    </span>
+    <h1 class="mt-5 text-4xl font-extrabold">Pedido enviado!</h1>
+    <p class="mt-2 text-ink-soft">
+      Em breve mandamos o orçamento pelo WhatsApp. <strong class="text-ink">Só imprimimos depois que você aprovar.</strong>
+    </p>
+    <a href="/" class="btn-primary mt-8">Voltar ao site</a>
+  </main>
+</Layout>
