@@ -1,0 +1,13 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+---
+
+<Layout title="Página não encontrada" noindex>
+  <Header />
+  <main class="mx-auto grid min-h-[70vh] max-w-md place-content-center px-4 text-center">
+    <h1 class="text-4xl font-extrabold">Página não encontrada</h1>
+    <p class="mt-2 text-ink-soft">O endereço pode ter mudado ou sido digitado errado.</p>
+    <a href="/" class="btn-primary mt-8">Voltar ao site</a>
+  </main>
+</Layout>

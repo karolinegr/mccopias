@@ -14,7 +14,8 @@ anexos e WhatsApp), com páginas estáticas, servidor mínimo e custo zero de ho
 
 - **Formulário de orçamento com anexos:** o cliente escolhe receber a resposta por WhatsApp
   ou e-mail (só o campo escolhido aparece e é obrigatório). Aceita até 10 arquivos/25 MB,
-  com arrastar e soltar e barra de progresso de upload. Funciona como *progressive enhancement*.
+  com arrastar e soltar e barra de progresso de upload. Se o envio falhar, oferece mandar o mesmo
+  pedido pelo WhatsApp.
 - **E-mail para a loja** com os anexos, o canal preferido em destaque e botão que abre a conversa
   no WhatsApp do cliente com a mensagem já iniciada.
 - **SEO local:** HTML estático, dados estruturados `LocalBusiness` (endereço, horário, geo),
@@ -47,10 +48,13 @@ src/
 ├── config.ts              # dados do negócio, serviços, chaves públicas: quase tudo se edita aqui
 ├── components/            # seções da página (Hero, Services, QuoteForm, Contact…)
 ├── layouts/Layout.astro   # <head>, SEO, dados estruturados, scripts de analytics
-├── lib/quote-email.ts     # HTML do e-mail enviado para a loja
+├── lib/
+│   ├── quote-email.ts     # HTML do e-mail enviado para a loja
+│   └── contact.ts         # telefone e e-mail: mesma validação no navegador e no servidor
 ├── pages/
 │   ├── index.astro
-│   ├── obrigado.astro     # confirmação para envio sem JavaScript
+│   ├── obrigado.astro     # confirmação para envio sem o script do formulário
+│   ├── 404.astro
 │   ├── robots.txt.ts
 │   └── api/orcamento.ts   # recebe o formulário, valida e envia o e-mail
 ├── assets/loja.jpg        # foto da fachada (otimizada no build)
@@ -75,6 +79,7 @@ no terminal. Para testar o envio real: `cp .env.example .env` e preencha.
 | `npm run build` | gera o site em `dist/` |
 | `npm run preview` | roda a versão de produção localmente (inclui a CSP) |
 | `npm run check` | checagem de tipos |
+| `npm test` | testes de telefone e e-mail |
 | `npm run deploy` | build + publicação na Cloudflare |
 
 ## Configuração
@@ -95,7 +100,8 @@ Ficam só na Cloudflare (`npx wrangler secret put NOME`) ou no `.env` local, **n
 
 ### Chaves públicas (`src/config.ts`)
 `turnstileSiteKey`, `umamiWebsiteId` e `analyticsToken` aparecem no HTML por natureza e
-não dão acesso a nada sozinhas. Vazias = recurso desligado (o Turnstile usa a chave de teste).
+não dão acesso a nada sozinhas. Vazias = recurso desligado, exceto o Turnstile: sem a chave real,
+o formulário só funciona em desenvolvimento e o build mostra um aviso.
 
 ## Publicar
 
@@ -116,7 +122,9 @@ não dão acesso a nada sozinhas. Vazias = recurso desligado (o Turnstile usa a 
    adicionar o domínio com e sem `www` e criar uma *Redirect Rule* para a versão canônica (`url`).
 7. **Painel da Cloudflare:** *Bot Fight Mode*, uma *Rate limiting rule* para `POST /api/orcamento`
    e *Always Use HTTPS*.
-8. **Google:** Search Console (enviar `sitemap-index.xml`) e Perfil da Empresa apontando para o site.
+8. **Plano do Workers:** o plano gratuito dá 10 ms de CPU por envio, e cada 1 MB de anexo gasta cerca
+   de 15 ms (medido localmente). Para aceitar anexos com segurança, use o plano pago (US$ 5/mês) ou envie os arquivos direto para o R2.
+9. **Google:** Search Console (enviar `sitemap-index.xml`) e Perfil da Empresa apontando para o site.
 
 ## Segurança
 
@@ -126,7 +134,8 @@ não dão acesso a nada sozinhas. Vazias = recurso desligado (o Turnstile usa a 
   removidos de campos de uma linha e nomes de arquivo (evita injeção de cabeçalho); serviços
   validados contra uma lista; e-mail/telefone validados conforme o canal escolhido.
 - **Arquivos:** lista de extensões permitidas, limite de quantidade e tamanho (envios grandes
-  recusados antes de serem lidos). Nada é armazenado no servidor: os arquivos só seguem anexados.
+  recusados antes de serem lidos). O Worker não guarda nada, mas os anexos
+  ficam na caixa de entrada da loja e por 30 dias no Resend.
 - **CSRF:** `security.checkOrigin` do Astro.
 - **Navegador:** CSP com hashes gerados no build (`security.csp`) e cabeçalhos em `public/_headers`
   (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS).
@@ -146,7 +155,7 @@ Eventos do Umami (marcados com `data-umami-event` no HTML):
 
 | Evento | Quando | Detalhe |
 |---|---|---|
-| `whatsapp` | clique em qualquer botão de WhatsApp | `local`: `topo`, `formulario`, `contato`, `flutuante` |
+| `whatsapp` | clique em qualquer botão de WhatsApp | `local`: `topo`, `formulario`, `contato`, `flutuante`, `erro` |
 | `botao-orcamento` | clique em "Pedir orçamento" | `local`: `topo`, `cabecalho` |
 | `como-chegar` | abriu a rota no mapa | |
 | `ligar` | tocou em "Ligar" | |

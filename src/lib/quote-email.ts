@@ -1,4 +1,5 @@
 import { site } from "../config";
+import { formatPhone, nationalPhone } from "./contact";
 
 export interface Quote {
   nome: string;
@@ -27,11 +28,11 @@ export function quoteHtml(q: Quote) {
   const firstName = q.nome.split(" ")[0];
   const greeting = `Olá, ${firstName}! Aqui é da ${site.name}. Seu orçamento: \n\nPara aprovar, é só responder APROVADO.`;
 
-  const digits = q.telefone.replace(/\D/g, "");
-  const waNumber = digits.startsWith("55") ? digits : `55${digits}`;
-  const whatsappUrl = digits ? `https://wa.me/${waNumber}?text=${encodeURIComponent(greeting)}` : "";
+  const digits = nationalPhone(q.telefone);
+  const whatsappUrl = digits ? `https://wa.me/55${digits}?text=${encodeURIComponent(greeting)}` : "";
+  const mailTo = `mailto:${encodeURIComponent(q.email).replace("%40", "@")}`;
   const mailUrl = q.email
-    ? `mailto:${q.email}?subject=${encodeURIComponent(`Seu orçamento na ${site.name}`)}&body=${encodeURIComponent(greeting)}`
+    ? `${mailTo}?subject=${encodeURIComponent(`Seu orçamento na ${site.name}`)}&body=${encodeURIComponent(greeting)}`
     : "";
 
   const row = (label: string, value: string) =>
@@ -56,12 +57,13 @@ export function quoteHtml(q: Quote) {
       </p>
       <table style="width:100%;border-collapse:collapse;font-size:15px">
         ${row("Nome", escape(q.nome))}
-        ${q.telefone ? row("WhatsApp", `<a href="${escape(whatsappUrl)}" style="color:#128c4a">${escape(q.telefone)}</a>`) : ""}
-        ${q.email ? row("E-mail", `<a href="mailto:${escape(q.email)}" style="color:#2b1a10">${escape(q.email)}</a>`) : ""}
+        ${q.telefone ? row("WhatsApp", `<a href="${escape(whatsappUrl)}" style="color:#128c4a">${formatPhone(digits)}</a>`) : ""}
+        ${q.email ? row("E-mail", `<a href="${escape(mailTo)}" style="color:#2b1a10">${escape(q.email)}</a>`) : ""}
         ${q.servicos.length ? row("Serviços", escape(q.servicos.join(", "))) : ""}
         ${q.arquivos.length ? row("Anexos", q.arquivos.map((f) => `${escape(f.name)} <span style="color:#6e5c4f;font-weight:400">(${formatSize(f.size)})</span>`).join("<br>")) : ""}
       </table>
       ${q.mensagem ? `<div style="margin-top:16px;padding:16px;background:#fbf6ef;border-radius:12px;white-space:pre-wrap;font-size:15px">${escape(q.mensagem)}</div>` : ""}
+      ${q.arquivos.length ? `<p style="margin:16px 0 0;font-size:13px;color:#6e5c4f">Os anexos vieram de um visitante do site. Não habilite macros nem abra programas (.exe) que estejam dentro de arquivos compactados.</p>` : ""}
       ${buttons}
     </div>
   </div>

@@ -10,10 +10,13 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { site, serviceOptions, upload, whatsappLink } from "../config";
 
 // Sem chave configurada, usa a chave de teste oficial da Cloudflare (sempre aprova)
+if (import.meta.env.PROD && !site.turnstileSiteKey) {
+  console.warn("\n⚠ turnstileSiteKey vazia em src/config.ts: em produção o formulário vai recusar todos os envios.\n");
+}
 const turnstileSiteKey = site.turnstileSiteKey || "1x00000000000000000000AA";
 const promises = [
   { icon: ThumbsUp, text: "Nada é impresso sem a sua aprovação." },
-  { icon: ShieldCheck, text: "Seus arquivos são apagados em até 24h." },
+  { icon: ShieldCheck, text: "Seus arquivos são usados só para o seu pedido." },
   { icon: Store, text: "Retirada no balcão (não fazemos entregas)." },
 ];
 const channels = [
@@ -62,6 +65,11 @@ const inputClass =
         class="grid gap-5"
         novalidate
       >
+        <noscript>
+          <p class="rounded-2xl bg-orange/10 px-4 py-3 text-sm font-medium text-brown">
+            Para enviar por aqui é preciso ativar o JavaScript do navegador. Se preferir, <a href={whatsappLink} class="underline">mande seu pedido pelo WhatsApp</a>.
+          </p>
+        </noscript>
         <label class="grid gap-1.5">
           <span class="text-sm font-semibold">Seu nome *</span>
           <input name="nome" required autocomplete="name" maxlength="100" class={inputClass} placeholder="Maria Silva" />
@@ -163,7 +171,10 @@ const inputClass =
         <!-- Anti-robô (Cloudflare Turnstile): só aparece se desconfiar de algo -->
         <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-appearance="interaction-only" data-language="pt-br"></div>
 
-        <p data-error role="alert" class="hidden rounded-2xl bg-orange/10 px-4 py-3 text-sm font-medium text-orange-deep"></p>
+        <div data-error role="alert" class="hidden rounded-2xl bg-orange/10 px-4 py-3 text-sm font-medium text-brown">
+          <p data-error-text></p>
+          <a data-error-whatsapp hidden href={whatsappLink} target="_blank" rel="noopener" data-umami-event="whatsapp" data-umami-event-local="erro" class="mt-2 inline-block py-1 font-semibold underline">Mandar o pedido pelo WhatsApp</a>
+        </div>
 
         <button type="submit" class="btn-primary relative w-full overflow-hidden py-4 text-base disabled:cursor-wait">
           <span data-progress class="absolute inset-y-0 left-0 w-0 bg-brown transition-[width]"></span>
@@ -180,7 +191,7 @@ const inputClass =
         <span class="mx-auto grid size-16 place-items-center rounded-full bg-whatsapp/15">
           <CircleCheck class="size-8 text-whatsapp" aria-hidden="true" />
         </span>
-        <h3 class="mt-5 text-3xl font-extrabold">Pedido enviado!</h3>
+        <h3 tabindex="-1" class="mt-5 text-3xl font-extrabold outline-none">Pedido enviado!</h3>
         <p class="mx-auto mt-2 max-w-xs text-ink-soft">
           Em breve mandamos o orçamento <span data-channel>pelo WhatsApp</span>. <strong class="text-ink">Só imprimimos depois que você aprovar.</strong>
         </p>
@@ -193,7 +204,8 @@ const inputClass =
 <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script>
-  import { upload } from "../config";
+  import { site, upload } from "../config";
+  import { formatPhone, isValidPhone, nationalPhone } from "../lib/contact";
 
   declare global {
     interface Window {
@@ -207,6 +219,8 @@ const inputClass =
   const fileInput = form.querySelector<HTMLInputElement>("[data-file-input]")!;
   const fileList = form.querySelector<HTMLUListElement>("[data-file-list]")!;
   const errorBox = form.querySelector<HTMLElement>("[data-error]")!;
+  const errorText = form.querySelector<HTMLElement>("[data-error-text]")!;
+  const errorWhatsapp = form.querySelector<HTMLAnchorElement>("[data-error-whatsapp]")!;
   const progress = form.querySelector<HTMLElement>("[data-progress]")!;
   const submitButton = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
   const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]")!;
@@ -233,9 +247,15 @@ const inputClass =
   const formatSize = (bytes: number) =>
     bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-  function showError(message = "") {
-    errorBox.textContent = message;
+  // offerWhatsapp: quando o envio pelo site falha, leva o que a pessoa já escreveu para o WhatsApp
+  function showError(message = "", offerWhatsapp = false) {
+    errorText.textContent = message;
     errorBox.classList.toggle("hidden", !message);
+    errorWhatsapp.hidden = !offerWhatsapp;
+    if (offerWhatsapp) {
+      const request = String(new FormData(form).get("mensagem") ?? "").trim().slice(0, 1000);
+      errorWhatsapp.href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`${site.whatsappMessage}\n\n${request}`.trim())}`;
+    }
   }
 
   function renderFiles() {
@@ -246,14 +266,17 @@ const inputClass =
         li.innerHTML = `
           <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-paper text-[10px] font-bold uppercase"></span>
           <span class="min-w-0 flex-1"><span class="block truncate font-medium"></span><span class="text-xs text-ink-soft"></span></span>
-          <button type="button" class="grid size-8 place-items-center rounded-full text-lg hover:bg-paper" aria-label="Remover arquivo">&times;</button>`;
+          <button type="button" class="grid size-10 shrink-0 place-items-center rounded-full text-lg hover:bg-paper">&times;</button>`;
         const [badge, info, remove] = li.children as unknown as [HTMLElement, HTMLElement, HTMLButtonElement];
         badge.textContent = file.name.split(".").pop()?.slice(0, 4) ?? "";
         info.children[0].textContent = file.name;
         info.children[1].textContent = formatSize(file.size);
+        remove.setAttribute("aria-label", `Remover ${file.name}`);
         remove.addEventListener("click", () => {
           files.splice(index, 1);
+          showError();
           renderFiles();
+          fileInput.focus({ preventScroll: true }); // o botão clicado deixou de existir
         });
         return li;
       }),
@@ -266,6 +289,10 @@ const inputClass =
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
       if (!upload.extensions.includes(ext)) {
         showError(`O arquivo "${file.name}" não é de um tipo aceito.`);
+        continue;
+      }
+      if (!file.size) {
+        showError(`O arquivo "${file.name}" está vazio. Baixe-o no aparelho e escolha de novo.`);
         continue;
       }
       if (files.length >= upload.maxFiles) {
@@ -303,30 +330,42 @@ const inputClass =
 
   // Máscara simples de telefone: (53) 99999-9999
   phoneInput.addEventListener("input", () => {
-    const d = phoneInput.value.replace(/\D/g, "").slice(0, 11);
-    phoneInput.value =
-      d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+    const digits = nationalPhone(phoneInput.value);
+    phoneInput.value = formatPhone(digits);
+    phoneInput.setCustomValidity(!digits || isValidPhone(digits) ? "" : "Confira o WhatsApp: DDD + número, como (53) 99999-9999.");
   });
 
-  function setSending(sending: boolean) {
+  function setSending(sending: boolean, label = " Enviando…") {
     submitButton.disabled = sending;
-    submitLabel.lastChild!.textContent = sending ? " Enviando…" : " Enviar pedido de orçamento";
+    submitLabel.lastChild!.textContent = sending ? label : " Enviar pedido de orçamento";
     if (!sending) progress.style.width = "0";
   }
 
-  form.addEventListener("submit", (e) => {
+  // O Turnstile pode levar alguns segundos: espera por ele em vez de pedir para enviar de novo
+  async function waitForTurnstile() {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (new FormData(form).get("cf-turnstile-response")) return true;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    return false;
+  }
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (submitButton.disabled) return;
     showError();
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
-    const data = new FormData(form);
-    if (!data.get("cf-turnstile-response")) {
-      showError("Aguarde um instante: estamos confirmando que você não é um robô. Depois é só enviar de novo.");
+    setSending(true, " Verificando…");
+    if (!(await waitForTurnstile())) {
+      setSending(false);
+      showError("Não conseguimos confirmar que você não é um robô. Se aparecer uma verificação acima, conclua e envie de novo.", true);
       return;
     }
+    const data = new FormData(form);
     data.delete("arquivos");
     files.forEach((file) => data.append("arquivos", file));
 
@@ -348,16 +387,17 @@ const inputClass =
         window.umami?.track("orcamento-enviado", { arquivos: files.length });
         form.hidden = true;
         success.hidden = false;
-        success.scrollIntoView({ behavior: "smooth", block: "center" });
+        success.scrollIntoView({ block: "center" }); // a suavidade vem do CSS e respeita prefers-reduced-motion
+        success.querySelector("h3")!.focus({ preventScroll: true }); // leitores de tela anunciam o resultado
       } else {
-        showError(body.error ?? "Não conseguimos enviar agora. Tente de novo ou chame no WhatsApp.");
+        showError(body.error ?? "Não conseguimos enviar agora. Tente de novo ou chame no WhatsApp.", xhr.status === 0 || xhr.status >= 403);
         window.umami?.track("orcamento-erro", { status: xhr.status });
       }
     });
     xhr.addEventListener("error", () => {
       setSending(false);
       window.turnstile?.reset();
-      showError("Sem conexão. Verifique sua internet e tente de novo.");
+      showError("O envio foi interrompido. Verifique sua internet e tente de novo.");
     });
     setSending(true);
     xhr.send(data);
@@ -370,5 +410,6 @@ const inputClass =
     renderFiles();
     success.hidden = true;
     form.hidden = false;
+    form.querySelector<HTMLInputElement>('[name="nome"]')!.focus();
   });
 </script>

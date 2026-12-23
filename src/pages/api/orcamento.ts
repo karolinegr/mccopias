@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { RESEND_API_KEY, EMAIL_TO, EMAIL_FROM, TURNSTILE_SECRET_KEY } from "astro:env/server";
 import { serviceOptions, upload } from "../../config";
+import { isValidEmail, isValidPhone, nationalPhone } from "../../lib/contact";
 import { quoteHtml, quoteSubject, type Quote } from "../../lib/quote-email";
 
 // Esta rota roda no servidor (as demais páginas são estáticas)
@@ -22,21 +23,17 @@ const field = (data: FormData, key: string, max: number) => oneLine(String(data.
 // Registros estruturados: aparecem em Workers > Logs no painel da Cloudflare (sem dados pessoais)
 const log = (evento: string, info: Record<string, unknown> = {}) => console.log(JSON.stringify({ evento, ...info }));
 
-function toBase64(bytes: Uint8Array) {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(binary);
-}
-
 async function verifyTurnstile(secret: string, token: string, ip: string | null) {
   const body = new FormData();
   body.append("secret", secret);
   body.append("response", token);
   if (ip) body.append("remoteip", ip);
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
     const result = (await res.json()) as { success?: boolean };
     return result.success === true;
   } catch {
@@ -70,7 +67,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   }
 
   // Anti-robô (Turnstile)
-  const turnstileSecret = TURNSTILE_SECRET_KEY ?? (import.meta.env.DEV ? TURNSTILE_TEST_SECRET : undefined);
+  const turnstileSecret = TURNSTILE_SECRET_KEY || (import.meta.env.DEV ? TURNSTILE_TEST_SECRET : undefined);
   if (!turnstileSecret) {
     log("erro_config", { motivo: "TURNSTILE_SECRET_KEY ausente" });
     return fail("Envio indisponível no momento. Chame no WhatsApp!", 500);
@@ -97,11 +94,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   if (!quote.nome) return fail("Informe seu nome.");
   if (quote.mensagem.length < 5) return fail("Descreva o que você precisa (quantidade, cor, frente e verso…).");
   // O canal escolhido é obrigatório; o outro é opcional, mas se vier precisa ser válido
-  const phoneDigits = quote.telefone.replace(/\D/g, "").length;
-  if (quote.preferencia === "whatsapp" && phoneDigits < 10) return fail("Informe um WhatsApp válido com DDD.");
+  const phoneOk = isValidPhone(nationalPhone(quote.telefone));
+  if (quote.preferencia === "whatsapp" && !phoneOk) return fail("Informe um WhatsApp válido com DDD.");
   if (quote.preferencia === "email" && !quote.email) return fail("Informe seu e-mail para receber o orçamento.");
-  if (quote.telefone && phoneDigits < 10) return fail("WhatsApp inválido: inclua o DDD.");
-  if (quote.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(quote.email)) return fail("E-mail inválido.");
+  if (quote.telefone && !phoneOk) return fail("WhatsApp inválido: confira o DDD e o número.");
+  if (quote.email && !isValidEmail(quote.email)) return fail("E-mail inválido.");
 
   const files = data.getAll("arquivos").filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length > upload.maxFiles) return fail(`Envie no máximo ${upload.maxFiles} arquivos.`);
@@ -128,22 +125,30 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const attachments = await Promise.all(
     files.map(async (file) => ({
       filename: safeFilename(file.name),
-      content: toBase64(new Uint8Array(await file.arrayBuffer())),
+      // toBase64 nativo: o limite de CPU do Worker é curto e arquivos grandes pesam
+      content: new Uint8Array(await file.arrayBuffer()).toBase64(),
     })),
   );
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: EMAIL_FROM,
-      to: EMAIL_TO.split(",").map((e) => e.trim()),
-      reply_to: quote.email || undefined,
-      subject: quoteSubject(quote),
-      html: quoteHtml(quote),
-      attachments,
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: EMAIL_FROM,
+        to: EMAIL_TO.split(",").map((e) => e.trim()).filter(Boolean),
+        reply_to: quote.email || undefined,
+        subject: quoteSubject(quote),
+        html: quoteHtml(quote),
+        attachments,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (error) {
+    log("erro_envio", { status: 0, detalhe: String(error).slice(0, 300), ...stats });
+    return fail("Não conseguimos enviar agora. Tente de novo ou chame no WhatsApp.", 502);
+  }
 
   if (!response.ok) {
     log("erro_envio", { status: response.status, detalhe: (await response.text()).slice(0, 300), ...stats });

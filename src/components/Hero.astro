@@ -1,5 +1,6 @@
 ---
 import Check from "@lucide/astro/icons/check";
+import MapPin from "@lucide/astro/icons/map-pin";
 import ArrowRight from "@lucide/astro/icons/arrow-right";
 import HeroArt from "./HeroArt.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
@@ -31,7 +32,16 @@ import { site, highlights, whatsappLink } from "../config";
         </a>
       </div>
 
-      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+      <!-- Endereço e horário logo no topo: é o que mais se procura no celular -->
+      <a href="#contato" class="mt-6 flex items-start gap-2 text-sm text-ink-soft hover:text-ink">
+        <MapPin class="mt-0.5 size-4 shrink-0 text-orange-deep" aria-hidden="true" />
+        <span>
+          <span class="font-semibold text-ink underline underline-offset-4">{site.address.street}, {site.address.district}</span><br />
+          {site.hours[0].days}, {site.hours[0].time}
+        </span>
+      </a>
+
+      <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
         {
           highlights.map((item) => (
             <li class="flex items-center gap-1.5">
