@@ -1,7 +1,6 @@
 ---
 import Check from "@lucide/astro/icons/check";
 import MapPin from "@lucide/astro/icons/map-pin";
-import ArrowRight from "@lucide/astro/icons/arrow-right";
 import HeroArt from "./HeroArt.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { site, highlights, whatsappLink } from "../config";
@@ -18,17 +17,13 @@ import { site, highlights, whatsappLink } from "../config";
         Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
       </h1>
       <p class="mt-5 max-w-md text-lg text-ink-soft">
-        Xerox, impressão colorida ou preto e branco, encadernação, plastificação e mais. Venha até a {site.name} ou peça seu orçamento pelo site ou WhatsApp.
+        Xerox, impressão colorida ou preto e branco, encadernação, plastificação e mais. Venha até a {site.name} ou peça seu orçamento pelo WhatsApp.
       </p>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href="#orcamento" class="btn-primary group text-base" data-umami-event="botao-orcamento" data-umami-event-local="topo">
-          Pedir orçamento
-          <ArrowRight class="size-5 transition group-hover:translate-x-1" aria-hidden="true" />
-        </a>
         <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base" data-umami-event="whatsapp" data-umami-event-local="topo">
           <WhatsAppIcon class="size-5" />
-          Mandar WhatsApp
+          Pedir orçamento no WhatsApp
         </a>
       </div>
 

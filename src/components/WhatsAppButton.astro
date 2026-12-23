@@ -18,7 +18,7 @@ import { whatsappLink } from "../config";
 </a>
 
 <script>
-  // No celular o botão cobria os campos do formulário: some enquanto o orçamento está na tela
+  // No celular o botão cobria o texto do orçamento, que já tem o próprio botão: some enquanto a seção está na tela
   const button = document.querySelector<HTMLElement>("[data-whatsapp-float]")!;
   const quote = document.querySelector("#orcamento");
   if (quote) {

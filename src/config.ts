@@ -38,8 +38,6 @@ export const site = {
     { days: "Sáb e Dom", time: "Fechado" },
   ],
   hoursNote: "Não fechamos ao meio-dia",
-  // Chave pública do Turnstile (anti-robô). Vazia = chave de teste (só para desenvolvimento)
-  turnstileSiteKey: "",
   // Token do Cloudflare Web Analytics. Vazio = desligado (ou ative direto pelo painel da Cloudflare)
   analyticsToken: "",
   // ID do site no Umami (contagem de cliques em WhatsApp, Como chegar, Ligar…). Vazio = desligado
@@ -55,11 +53,11 @@ export const whatsappLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComp
 export const services = [
   { icon: "copy", title: "Cópias", text: "O famoso xerox, em A4 e A3." },
   { icon: "printer", title: "Impressão", text: "Do seu arquivo para o papel: colorida ou preto e branco, A4 e A3." },
-  { icon: "image", title: "Papel fotográfico", text: "Imprima fotos, ou use papel mais grosso para trabalhos.", hideInForm: true },
+  { icon: "image", title: "Papel fotográfico", text: "Imprima fotos, ou use papel mais grosso para trabalhos." },
   { icon: "scan-line", title: "Scanner", text: "Seu documento ou foto vira arquivo no computador ou celular." },
   { icon: "layers", title: "Plastificação", text: "Proteja documentos e fotos contra água e desgaste." },
   { icon: "book-open", title: "Encadernação", text: "Trabalhos, apostilas e TCCs com acabamento caprichado." },
-  { icon: "pencil-ruler", title: "Artigos de papelaria", text: "Cadernos, canetas, pastas e o que mais precisar.", hideInForm: true },
+  { icon: "pencil-ruler", title: "Artigos de papelaria", text: "Cadernos, canetas, pastas e o que mais precisar." },
 ] as const;
 
 // Faixa animada (também ajuda no Google: as pessoas buscam "xerox")
@@ -69,20 +67,14 @@ export const marquee = [
   "Encadernação", "Artigos de papelaria",
 ];
 
-// Opções que aparecem no formulário (o servidor só aceita estas). hideInForm: só aparece nos cards
-export const serviceOptions = [...services.filter((s) => !("hideInForm" in s)).map((s) => s.title), "Outro"];
+export const highlights = ["Atendimento no balcão", "Ou peça pelo WhatsApp", "Só imprimimos com sua aprovação"];
 
-export const highlights = ["Atendimento no balcão", "Ou peça pelo celular ou computador", "Só imprimimos com sua aprovação"];
-
-// Tipos de arquivo aceitos no orçamento
-export const upload = {
-  maxFiles: 10,
-  maxTotalMB: 25,
-  // Dias até os links dos arquivos expirarem. Ao mudar, mude também a regra de exclusão do bucket (README)
-  retentionDays: 7,
-  extensions: [
-    "pdf", "jpg", "jpeg", "png", "webp", "heic", "gif",
-    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt",
-    "zip", "rar",
-  ],
-};
+// O que a pessoa deve contar na mensagem para receber o orçamento mais rápido
+export const quoteTips = [
+  "Quantas páginas ou cópias",
+  "Colorido ou preto e branco, A4 ou A3",
+  "Só frente ou frente e verso",
+  "Se quer encadernação ou plastificação",
+  "Para quando precisa",
+  "Se já tiver o arquivo, mande junto na conversa",
+];

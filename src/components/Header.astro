@@ -1,5 +1,7 @@
 ---
 import Logo from "./Logo.astro";
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+import { whatsappLink } from "../config";
 ---
 
 <header class="sticky top-0 z-40 border-b border-transparent bg-paper/80 backdrop-blur-lg transition-colors" data-header>
@@ -10,7 +12,10 @@ import Logo from "./Logo.astro";
       <a href="/#como-funciona" class="hover:text-magenta">Como funciona</a>
       <a href="/#contato" class="hover:text-magenta">Contato</a>
     </nav>
-    <a href="/#orcamento" class="btn-primary px-5 py-2.5 text-sm" data-umami-event="botao-orcamento" data-umami-event-local="cabecalho">Orçamento</a>
+    <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp px-5 py-2.5 text-sm" data-umami-event="whatsapp" data-umami-event-local="cabecalho">
+      <WhatsAppIcon class="size-4 max-[22rem]:hidden" />
+      Orçamento
+    </a>
   </div>
 </header>
 
