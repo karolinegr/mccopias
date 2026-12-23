@@ -61,7 +61,7 @@ export const services = [
   { art: "scanner", title: "Scanner", text: "Documentos e fotos" },
   { art: "plastificacao", title: "Plastificação", text: "Documentos e fotos" },
   { art: "encadernacao", title: "Encadernação", text: "TCCs e apostilas" },
-  { art: "papelaria", title: "Papelaria", text: "Cadernos, canetas, pastas" },
+  { art: "papelaria", title: "Papelaria", text: "Cadernos, canetas, lápis, pastas e muito mais" },
 ];
 
 // Faixa animada (também ajuda no Google: as pessoas buscam "xerox")
