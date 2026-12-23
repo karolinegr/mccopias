@@ -10,7 +10,7 @@ export const site = {
   seoTitle: "Xerox, Cópias e Impressão em Rio Grande/RS | MultiCópias",
   // Texto que aparece no Google (até ~155 caracteres)
   description:
-    "Xerox, impressão colorida e P&B, encadernação, plastificação e papelaria no Centro de Rio Grande/RS, perto do IFRS. Peça seu orçamento pelo WhatsApp.",
+    "Xerox, impressão colorida e P&B, encadernação, plastificação e papelaria no Salgado Filho, em Rio Grande/RS, perto do IFRS. Orçamento pelo WhatsApp.",
   // Endereço final do site (usado no SEO e no sitemap)
   url: "https://www.multicopias.com.br",
 
@@ -22,7 +22,7 @@ export const site = {
 
   address: {
     street: "Rua Engenheiro Alfredo Huch, 447",
-    district: "Centro",
+    district: "Salgado Filho",
     city: "Rio Grande",
     state: "RS",
     zip: "96201-460", // só para o Google, não aparece na página
@@ -30,6 +30,9 @@ export const site = {
   },
   // Link "Compartilhar" da ficha no Google Maps + coordenadas do pin
   mapsUrl: "https://maps.app.goo.gl/9RXy22McaaJUULDb8",
+  // Miniatura do mapa: no Google Maps, Compartilhar > Incorporar um mapa, copie só o endereço do src
+  mapsEmbed:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3386!2d-52.0885555!3d-32.0396555!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95119c6b3a9f8c8b%3A0x7048d8171f00a2e!2sMulti%20C%C3%B3pias%20Xerox!5e0!3m2!1spt-BR!2sbr!4v1766502000000!5m2!1spt-BR!2sbr",
   geo: { lat: -32.0396555, lng: -52.0885555 },
 
   hours: [

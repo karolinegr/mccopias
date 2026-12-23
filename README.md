@@ -15,7 +15,8 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 - **Pouco texto:** a página mostra o essencial (serviços, como pedir, onde fica) para quem só passa o olho.
 - **SEO local:** HTML estático, dados estruturados (endereço, horário, serviços, foto),
   sitemap, robots, Open Graph e títulos/descrições pensados para buscas como "xerox Rio Grande".
-- **Segurança:** sem servidor, formulário ou dados de clientes guardados. A CSP só libera o próprio site.
+- **Segurança:** sem servidor, formulário ou dados de clientes guardados. A CSP só libera o próprio site e o
+  mapa do Google.
 - **Visual próprio:** paleta laranja/marrom da loja com detalhes CMYK, ilustração em SVG inline,
   tipografia variável auto-hospedada, contraste AA nos botões e `prefers-reduced-motion`.
 - **Desempenho:** quase nenhum JavaScript no cliente, fotos convertidas para WebP em vários tamanhos no build

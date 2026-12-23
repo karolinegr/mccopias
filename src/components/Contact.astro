@@ -30,12 +30,26 @@ const { address } = site;
       </a>
     </div>
 
+    <div class="relative h-64 overflow-hidden rounded-3xl border border-line bg-white md:h-auto">
+      <!-- Aparece enquanto o mapa carrega -->
+      <div class="absolute inset-0 grid place-content-center justify-items-center gap-2 p-6 text-center" aria-hidden="true">
+        <MapPin class="size-8 text-orange-deep" />
+        <p class="text-sm text-ink-soft">{address.street}</p>
+      </div>
+      <iframe
+        src={site.mapsEmbed}
+        title={`Mapa com a localização da ${site.name}`}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        class="absolute inset-0 size-full border-0"></iframe>
+    </div>
+
     <Image
       src={photo}
-      alt={`Fachada laranja da ${site.name} no ${address.district} de ${address.city}/${address.state}, com toldo "Multi Cópias Xerox"`}
-      widths={[400, 864]}
-      sizes="(min-width: 1024px) 736px, (min-width: 768px) 50vw, 100vw"
-      class="aspect-4/3 size-full rounded-3xl object-cover md:aspect-auto md:h-80 lg:col-span-2"
+      alt={`Fachada laranja da ${site.name} no bairro ${address.district}, em ${address.city}/${address.state}, com toldo "Multi Cópias Xerox"`}
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+      class="aspect-4/3 size-full rounded-3xl object-cover md:aspect-auto md:h-80"
     />
 
     <div class="rounded-3xl bg-amber p-6">
@@ -54,7 +68,7 @@ const { address } = site;
       <p class="mt-4 inline-flex w-fit rounded-full bg-white/50 px-3 py-1 text-sm font-semibold">☀️ {site.hoursNote}</p>
     </div>
 
-    <div class="rounded-3xl bg-brown p-6 text-white lg:col-span-2">
+    <div class="rounded-3xl bg-brown p-6 text-white md:col-span-2">
       <Phone class="size-7" aria-hidden="true" />
       <h3 class="mt-6 text-xl font-bold">Telefone e WhatsApp</h3>
       <p class="mt-1 whitespace-nowrap font-display text-3xl font-bold">{site.phoneDisplay}</p>
