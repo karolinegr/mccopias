@@ -51,13 +51,13 @@ export const mapsEmbed = `https://www.google.com/maps?q=${site.geo.lat},${site.g
 export const whatsappLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage)}`;
 
 export const services = [
-  { icon: "copy", title: "Cópias", text: "O famoso xerox, em A4 e A3." },
-  { icon: "printer", title: "Impressão", text: "Do seu arquivo para o papel: colorida ou preto e branco, A4 e A3." },
-  { icon: "image", title: "Papel fotográfico", text: "Imprima fotos, ou use papel mais grosso para trabalhos." },
-  { icon: "scan-line", title: "Scanner", text: "Seu documento ou foto vira arquivo no computador ou celular." },
-  { icon: "layers", title: "Plastificação", text: "Proteja documentos e fotos contra água e desgaste." },
-  { icon: "book-open", title: "Encadernação", text: "Trabalhos, apostilas e TCCs com acabamento caprichado." },
-  { icon: "pencil-ruler", title: "Artigos de papelaria", text: "Cadernos, canetas, pastas e o que mais precisar." },
+  { icon: "copy", title: "Cópias", text: "A4 e A3" },
+  { icon: "printer", title: "Impressão", text: "Colorida ou P&B" },
+  { icon: "image", title: "Papel fotográfico", text: "Fotos e trabalhos" },
+  { icon: "scan-line", title: "Scanner", text: "Documentos e fotos" },
+  { icon: "layers", title: "Plastificação", text: "Documentos e fotos" },
+  { icon: "book-open", title: "Encadernação", text: "TCCs e apostilas" },
+  { icon: "pencil-ruler", title: "Papelaria", text: "Cadernos, canetas, pastas" },
 ] as const;
 
 // Faixa animada (também ajuda no Google: as pessoas buscam "xerox")
@@ -65,16 +65,4 @@ export const marquee = [
   "Xerox", "Cópias A4 e A3", "Impressão colorida", "Impressão preto e branco",
   "Impressão em papel fotográfico", "Scanner de documentos", "Plastificação",
   "Encadernação", "Artigos de papelaria",
-];
-
-export const highlights = ["Atendimento no balcão", "Ou peça pelo WhatsApp", "Só imprimimos com sua aprovação"];
-
-// O que a pessoa deve contar na mensagem para receber o orçamento mais rápido
-export const quoteTips = [
-  "Quantas páginas ou cópias",
-  "Colorido ou preto e branco, A4 ou A3",
-  "Só frente ou frente e verso",
-  "Se quer encadernação ou plastificação",
-  "Para quando precisa",
-  "Se já tiver o arquivo, mande junto na conversa",
 ];

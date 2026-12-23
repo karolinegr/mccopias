@@ -11,8 +11,8 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 
 ## Destaques
 
-- **Pedido pelo WhatsApp:** todos os botões abrem a conversa com a loja com a mensagem já iniciada. Uma lista
-  curta lembra o que contar (quantidade, cor, prazo) para o orçamento sair mais rápido.
+- **Pedido pelo WhatsApp:** todos os botões abrem a conversa com a loja com a mensagem já iniciada.
+- **Pouco texto:** a página mostra o essencial (serviços, como pedir, onde fica) para quem só passa o olho.
 - **SEO local:** HTML estático, dados estruturados `LocalBusiness` (endereço, horário, geo),
   sitemap, robots, Open Graph e títulos/descrições pensados para buscas como "xerox Rio Grande".
 - **Segurança:** sem servidor, formulário ou dados de clientes guardados. CSP gerada pelo Astro com hashes e
@@ -38,7 +38,7 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 ```
 src/
 ├── config.ts              # dados do negócio, serviços, textos: quase tudo se edita aqui
-├── components/            # seções da página (Hero, Services, Quote, Contact…)
+├── components/            # seções da página (Hero, Services, HowItWorks, Contact…)
 ├── layouts/Layout.astro   # <head>, SEO, dados estruturados, scripts de analytics
 ├── pages/
 │   ├── index.astro
@@ -69,7 +69,7 @@ npm run dev      # http://localhost:4321  (use `npm run dev -- --host` para abri
 ## Configuração
 
 ### Conteúdo (`src/config.ts`)
-Nome, contatos, endereço, horários, serviços, mensagem inicial do WhatsApp e textos de destaque.
+Nome, contatos, endereço, horários, serviços e mensagem inicial do WhatsApp.
 
 ### Chaves públicas (`src/config.ts`)
 `umamiWebsiteId` e `analyticsToken` aparecem no HTML por natureza e não dão acesso a nada sozinhas.
@@ -108,7 +108,7 @@ Eventos do Umami (marcados com `data-umami-event` no HTML):
 
 | Evento | Quando | Detalhe |
 |---|---|---|
-| `whatsapp` | clique em qualquer botão de WhatsApp | `local`: `cabecalho`, `topo`, `orcamento`, `contato`, `flutuante` |
+| `whatsapp` | clique em qualquer botão de WhatsApp | `local`: `cabecalho`, `topo`, `como-funciona`, `contato`, `flutuante` |
 | `como-chegar` | abriu a rota no mapa | |
 | `ligar` | tocou em "Ligar" | |
 

@@ -16,14 +16,10 @@ const photo = Object.values(photos)[0]?.default;
 const { address } = site;
 ---
 
-<section id="contato" class="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
-  <p class="eyebrow">Onde estamos</p>
-  <h2 class="mt-3 text-4xl font-extrabold sm:text-5xl">Venha até a {site.name}</h2>
-  <p class="mt-4 max-w-xl text-lg text-ink-soft">
-    Atendemos no balcão direto, sem fechar ao meio-dia. É aqui também que você retira os pedidos feitos pelo WhatsApp.
-  </p>
+<section id="contato" class="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+  <h2 class="text-4xl font-extrabold sm:text-5xl">Onde estamos</h2>
 
-  <div class="mt-10 grid gap-4 md:grid-cols-3">
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
     <div class="flex flex-col rounded-3xl bg-orange p-6">
       <MapPin class="size-7" aria-hidden="true" />
       <h3 class="mt-6 text-xl font-bold">Endereço</h3>
@@ -67,7 +63,7 @@ const { address } = site;
       <Phone class="size-7" aria-hidden="true" />
       <h3 class="mt-6 text-xl font-bold">Telefone e WhatsApp</h3>
       <p class="mt-1 font-display text-3xl font-bold">{site.phoneDisplay}</p>
-      <p class="mt-2 text-sm text-white/80">No WhatsApp é só por mensagem: ligações apenas no telefone.</p>
+      <p class="mt-2 text-sm text-white/80">WhatsApp só por mensagem.</p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a href={`tel:+${site.whatsapp}`} data-umami-event="ligar" class="btn border border-white/40 px-5 py-2.5 text-sm hover:bg-white/10">
           <Phone class="size-4" aria-hidden="true" /> Ligar

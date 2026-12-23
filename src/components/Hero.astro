@@ -1,9 +1,8 @@
 ---
-import Check from "@lucide/astro/icons/check";
 import MapPin from "@lucide/astro/icons/map-pin";
 import HeroArt from "./HeroArt.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
-import { site, highlights, whatsappLink } from "../config";
+import { site, whatsappLink } from "../config";
 ---
 
 <section class="relative overflow-hidden">
@@ -11,14 +10,11 @@ import { site, highlights, whatsappLink } from "../config";
     <div>
       <p class="eyebrow">
         <span class="size-2 rounded-full bg-orange"></span>
-        {site.tagline} · {site.address.city}/{site.address.state}
+        {site.address.city}/{site.address.state}
       </p>
       <h1 class="mt-5 text-[2.75rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
         Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
       </h1>
-      <p class="mt-5 max-w-md text-lg text-ink-soft">
-        Xerox, impressão colorida ou preto e branco, encadernação, plastificação e mais. Venha até a {site.name} ou peça seu orçamento pelo WhatsApp.
-      </p>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
         <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base" data-umami-event="whatsapp" data-umami-event-local="topo">
@@ -35,17 +31,6 @@ import { site, highlights, whatsappLink } from "../config";
           {site.hours[0].days}, {site.hours[0].time}
         </span>
       </a>
-
-      <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-        {
-          highlights.map((item) => (
-            <li class="flex items-center gap-1.5">
-              <Check class="size-4 text-orange-deep" stroke-width={3} aria-hidden="true" />
-              {item}
-            </li>
-          ))
-        }
-      </ul>
     </div>
 
     <!-- Ilustração (SVG leve, sem imagens pesadas) -->
