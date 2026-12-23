@@ -1,44 +1,49 @@
 ---
-import MapPin from "@lucide/astro/icons/map-pin";
-import HeroArt from "./HeroArt.astro";
+import { Image } from "astro:assets";
+import photo from "../assets/multicopias-xerox-rio-grande.jpg";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { site, whatsappLink } from "../config";
+
+const { address, hours } = site;
 ---
 
-<section class="relative overflow-hidden">
-  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-16">
-    <div>
-      <h1>
-        <span class="flex items-center gap-2 font-sans text-sm font-semibold uppercase tracking-widest text-ink-soft">
-          <span class="size-2 rounded-full bg-orange"></span>
-          Xerox em {site.address.city}/{site.address.state}
-        </span>
-        <span class="mt-5 block text-[min(2.75rem,12.5vw)] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
-          Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
-        </span>
+<!-- Parede laranja em cima, base marrom embaixo: as cores da fachada -->
+<section data-has-whatsapp>
+  <div class="bg-wall text-white md:grid md:grid-cols-[1fr_minmax(0,min(50%,54rem))]">
+    <div class="mx-auto w-full max-w-xl px-4 pb-10 pt-16 sm:px-6 md:mr-0 md:flex md:min-h-[34rem] md:max-w-[36rem] md:flex-col md:justify-center md:py-20 md:pr-10">
+      <h1 class="text-[min(2.75rem,12vw)] leading-[0.95] md:text-[clamp(2.5rem,5vw,4.25rem)]">
+        Xerox, impressão e papelaria em {address.city}
       </h1>
-
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base max-[22rem]:px-4">
-          <WhatsAppIcon class="size-5" />
-          Pedir orçamento no WhatsApp
-        </a>
-      </div>
-
-      <!-- Endereço e horário logo no topo: é o que mais se procura no celular -->
-      <a href="#contato" class="mt-6 flex items-start gap-2 text-sm text-ink-soft hover:text-ink">
-        <MapPin class="mt-0.5 size-4 shrink-0 text-orange-deep" aria-hidden="true" />
-        <span>
-          <span class="font-semibold text-ink underline underline-offset-4">{site.address.street}, {site.address.district}</span><br />
-          {site.hours[0].days}, {site.hours[0].time}
-        </span>
+      <a href={whatsappLink} target="_blank" rel="noopener" class="btn mt-8 w-full bg-white px-4 py-4 text-ink hover:bg-awning-light sm:w-auto sm:px-6 md:self-start lg:text-lg">
+        <WhatsAppIcon class="size-5 text-whatsapp-deep" />
+        Pedir orçamento no WhatsApp
       </a>
     </div>
+    <Image
+      src={photo}
+      alt={`Fachada laranja da ${site.name} no bairro ${address.district}, em ${address.city}/${address.state}, com toldo "Multi Cópias Xerox"`}
+      widths={[480, 864]}
+      sizes="(min-width: 768px) 50vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="aspect-5/4 size-full object-cover object-[50%_45%] md:aspect-auto md:h-0 md:min-h-full"
+    />
+  </div>
 
-    <!-- Ilustração (SVG leve, sem imagens pesadas) -->
-    <div class="mx-auto aspect-[12/11] w-full max-w-sm md:max-w-md">
-      <HeroArt />
-    </div>
+  <div class="bg-cocoa text-white">
+    <ul class="mx-auto grid max-w-6xl gap-5 px-4 py-7 sm:px-6 md:grid-cols-3 md:gap-8">
+      <li>
+        <a href="#contato" class="font-semibold underline underline-offset-4">{address.street}</a>
+        <p class="text-white/75">{address.reference}</p>
+      </li>
+      <li>
+        <p class="font-semibold">{hours[0].days}, {hours[0].time}</p>
+        <p class="text-white/75">{site.hoursNote}</p>
+      </li>
+      <li>
+        <a href={`tel:+${site.whatsapp}`} class="font-semibold underline underline-offset-4">{site.phoneDisplay}</a>
+        <p class="text-white/75">Telefone e WhatsApp</p>
+      </li>
+    </ul>
   </div>
 </section>
-

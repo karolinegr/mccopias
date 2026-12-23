@@ -3,25 +3,28 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { whatsappLink } from "../config";
 ---
 
+<!-- Só no celular: no computador o cabeçalho já tem o botão -->
 <a
   href={whatsappLink}
   target="_blank"
   rel="noopener"
   data-whatsapp-float
   aria-label="Mandar mensagem no WhatsApp"
-  class="fixed bottom-5 right-5 z-50 grid size-15 place-items-center rounded-full bg-whatsapp text-ink shadow-lg shadow-ink/20 transition hover:scale-105 active:scale-95 data-[away]:invisible data-[away]:opacity-0"
+  class="fixed bottom-5 right-4 z-30 grid size-15 place-items-center rounded-full bg-whatsapp text-ink shadow-lg shadow-ink/30 transition data-[away]:invisible data-[away]:opacity-0 md:hidden"
 >
-  <span class="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-30 [animation-iteration-count:3]"></span>
-  <WhatsAppIcon class="relative size-8" />
+  <WhatsAppIcon class="size-8" />
 </a>
 
 <script>
-  // No celular o botão cobria o "Peça pelo WhatsApp", que já tem o próprio botão: some enquanto a seção está na tela
+  // Some enquanto está na tela uma seção que já tem o próprio botão de WhatsApp
   const button = document.querySelector<HTMLElement>("[data-whatsapp-float]")!;
-  const section = document.querySelector("#como-funciona");
-  if (section) {
-    new IntersectionObserver(([entry]) => button.toggleAttribute("data-away", entry.isIntersecting), {
-      rootMargin: "0px 0px -80px 0px",
-    }).observe(section);
-  }
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target);
+      button.toggleAttribute("data-away", visible.size > 0);
+    },
+    { rootMargin: "-96px 0px" },
+  );
+  document.querySelectorAll("[data-has-whatsapp]").forEach((section) => observer.observe(section));
 </script>

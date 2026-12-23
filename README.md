@@ -11,14 +11,15 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 
 ## Destaques
 
-- **Pedido pelo WhatsApp:** todos os botões abrem a conversa com a loja com a mensagem já iniciada.
+- **Pedido pelo WhatsApp:** todos os botões abrem a conversa com a loja com a mensagem já iniciada. Tocar em
+  um serviço já manda o nome dele.
 - **Pouco texto:** a página mostra o essencial (serviços, como pedir, onde fica) para quem só passa o olho.
 - **SEO local:** HTML estático, dados estruturados (endereço, horário, serviços, foto),
   sitemap, robots, Open Graph e títulos/descrições pensados para buscas como "xerox Rio Grande".
 - **Segurança:** sem servidor, formulário ou dados de clientes guardados. A CSP só libera o próprio site e o
   mapa do Google.
-- **Visual próprio:** paleta laranja/marrom da loja com detalhes CMYK, ilustração em SVG inline,
-  tipografia variável auto-hospedada, contraste AA nos botões e `prefers-reduced-motion`.
+- **Visual da própria loja:** o cabeçalho é o toldo, e as cores são da parede e do azulejo marrom da fachada.
+  Contraste AA e `prefers-reduced-motion`.
 - **Desempenho:** quase nenhum JavaScript no cliente, fotos convertidas para WebP em vários tamanhos no build
   e fontes auto-hospedadas.
 
@@ -29,7 +30,7 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 | Framework | [Astro 7](https://astro.build) (páginas estáticas) |
 | Estilo | [Tailwind CSS 4](https://tailwindcss.com) |
 | Hospedagem | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (só arquivos estáticos) |
-| Ícones / fontes | [Lucide](https://lucide.dev) · Bricolage Grotesque e Inter (Fontsource) |
+| Ícones / fontes | [Lucide](https://lucide.dev) · Archivo (Fontsource) |
 
 ## Estrutura
 

@@ -2,84 +2,80 @@
 
 /* Só o alfabeto latino: cobre o português e evita publicar arquivos que ninguém baixa */
 @font-face {
-  font-family: "Bricolage Grotesque Variable";
-  font-display: swap;
-  font-weight: 200 800;
-  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
-}
-@font-face {
-  font-family: "Inter Variable";
+  font-family: "Archivo Variable";
   font-display: swap;
   font-weight: 100 900;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  font-stretch: 62% 125%;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2") format("woff2-variations");
 }
 
-/* Laranja e marrom da loja + toques de CMYK de quem imprime */
+/* Cores tiradas da fachada: parede, toldo e azulejo marrom */
 @theme {
-  --color-paper: #fbf6ef;
-  --color-ink: #2b1a10;
-  --color-ink-soft: #6e5c4f;
-  --color-line: #ecdfd0;
+  --color-wall: #b84a34;
+  --color-awning: #693521;
+  --color-awning-light: #f3ece1;
+  --color-cocoa: #2f2017;
+  --color-ink: #21160f;
+  --color-ink-soft: #64564c;
+  --color-line: #e2dad1;
+
+  /* Logo */
   --color-orange: #f26b1d;
-  --color-orange-deep: #d04a06; /* laranja de botão: contraste AA com texto branco */
-  --color-orange-soft: #ffd2ad;
+  --color-orange-deep: #d04a06;
   --color-amber: #ffb627;
   --color-brown: #8a4f2a;
-  --color-cocoa: #3a2214;
-  --color-cyan: #00aeef;
-  --color-magenta: #ec008c;
-  --color-yellow: #ffe500;
+
   --color-whatsapp: #25d366;
+  --color-whatsapp-deep: #0f7a3d; /* ícone sobre fundo branco */
 
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-
-  --animate-marquee: marquee 28s linear infinite;
-  --animate-bob: bob 5s ease-in-out infinite;
-  @keyframes bob {
-    50% {
-      translate: 0 -8px;
-    }
-  }
-  @keyframes marquee {
-    to {
-      transform: translateX(-50%);
-    }
-  }
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 5.5rem;
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-paper text-ink font-sans antialiased;
+    @apply bg-white text-ink font-sans antialiased;
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight text-balance;
+    @apply font-display text-balance;
+  }
+  h2 {
+    @apply text-4xl leading-none sm:text-5xl;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-orange;
+    @apply outline-2 outline-offset-2 outline-current;
   }
+}
+
+/* Letra de letreiro: pesada e um pouco estreita */
+@utility font-display {
+  font-weight: 800;
+  font-stretch: 84%;
+  letter-spacing: -0.015em;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold transition active:scale-[.97];
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold transition-colors;
 }
 
 @layer components {
-  .btn-primary {
-    @apply btn bg-orange-deep text-white hover:bg-brown;
-  }
   .btn-whatsapp {
     @apply btn bg-whatsapp text-ink hover:brightness-95;
   }
-  /* "Grifado" com marca-texto */
-  .highlight {
-    background: linear-gradient(transparent 55%, var(--color-orange-soft) 55%, var(--color-orange-soft) 92%, transparent 92%);
-    padding-inline: 0.1em;
+  /* Barra do toldo com recortes redondos */
+  .awning {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 20px;
+    pointer-events: none;
+    background: var(--color-awning);
+    mask:
+      linear-gradient(#000 0 0) top / 100% 7px no-repeat,
+      radial-gradient(circle at 50% 6px, #000 13px, transparent 13.5px) 50% 0 / 28px 100% repeat-x;
   }
 }
 
@@ -87,9 +83,7 @@
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  * {
     transition-duration: 0.01ms !important;
   }
 }

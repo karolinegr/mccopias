@@ -3,32 +3,32 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { whatsappLink } from "../config";
 
 const steps = [
-  { title: "Mande o pedido", text: "Com o arquivo.", color: "bg-amber text-ink" },
-  { title: "Aprove o preço", text: "Só imprimimos com seu OK.", color: "bg-orange text-white" },
-  { title: "Retire no balcão", text: "Não fazemos entregas.", color: "bg-paper text-ink" },
+  { title: "Mande o pedido", text: "Com o arquivo." },
+  { title: "Aprove o preço", text: "Só imprimimos com seu OK." },
+  { title: "Retire no balcão", text: "Não fazemos entregas." },
 ];
 ---
 
-<section id="como-funciona" class="bg-cocoa py-14 text-paper md:py-20">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <h2 class="text-4xl font-extrabold sm:text-5xl">Peça pelo <span class="text-amber">WhatsApp</span></h2>
+<section id="como-funciona" class="bg-wall text-white" data-has-whatsapp>
+  <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
+    <h2>Peça pelo WhatsApp</h2>
 
-    <ol class="mt-8 grid gap-6 md:mt-10 md:grid-cols-3">
+    <ol class="mt-8 grid gap-8 md:mt-12 md:grid-cols-3">
       {
         steps.map((step, i) => (
-          <li class="flex items-center gap-4">
-            <span class:list={["grid size-14 shrink-0 place-items-center rounded-full font-display text-2xl font-extrabold", step.color]}>{i + 1}</span>
-            <div>
-              <h3 class="text-xl font-bold">{step.title}</h3>
-              <p class="text-paper/70">{step.text}</p>
+          <li class="flex gap-5 md:block">
+            <span class="font-display w-10 text-6xl leading-none md:text-8xl">{i + 1}</span>
+            <div class="md:mt-4">
+              <h3 class="text-2xl">{step.title}</h3>
+              <p>{step.text}</p>
             </div>
           </li>
         ))
       }
     </ol>
 
-    <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp mt-9 w-full py-4 text-base sm:w-auto sm:px-8">
-      <WhatsAppIcon class="size-5" />
+    <a href={whatsappLink} target="_blank" rel="noopener" class="btn mt-10 w-full bg-white px-6 py-4 text-ink lg:text-lg hover:bg-awning-light sm:w-auto">
+      <WhatsAppIcon class="size-5 text-whatsapp-deep" />
       Pedir orçamento
     </a>
   </div>
