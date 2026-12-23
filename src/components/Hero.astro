@@ -8,16 +8,18 @@ import { site, whatsappLink } from "../config";
 <section class="relative overflow-hidden">
   <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-16">
     <div>
-      <p class="eyebrow">
-        <span class="size-2 rounded-full bg-orange"></span>
-        {site.address.city}/{site.address.state}
-      </p>
-      <h1 class="mt-5 text-[2.75rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
-        Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
+      <h1>
+        <span class="flex items-center gap-2 font-sans text-sm font-semibold uppercase tracking-widest text-ink-soft">
+          <span class="size-2 rounded-full bg-orange"></span>
+          Xerox em {site.address.city}/{site.address.state}
+        </span>
+        <span class="mt-5 block text-[min(2.75rem,12.5vw)] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
+          Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
+        </span>
       </h1>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base" data-umami-event="whatsapp" data-umami-event-local="topo">
+        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base max-[22rem]:px-4">
           <WhatsAppIcon class="size-5" />
           Pedir orçamento no WhatsApp
         </a>

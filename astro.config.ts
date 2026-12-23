@@ -1,4 +1,3 @@
-// @ts-check
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
@@ -9,21 +8,17 @@ export default defineConfig({
   site: site.url,
   integrations: [sitemap()],
   security: {
-    // Política de segurança (CSP): o navegador só carrega scripts, frames e conexões destas origens
+    // Política de segurança (CSP): bloqueia tudo o que não for do próprio site, menos o mapa
     csp: {
       directives: [
-        "default-src 'self'",
-        "img-src 'self' data:",
+        "default-src 'none'",
+        "img-src 'self'",
         "font-src 'self'",
-        "connect-src 'self' https://cloudflareinsights.com https://gateway.umami.is",
+        "connect-src 'self'",
         "frame-src https://www.google.com",
         "form-action 'none'",
-        "base-uri 'self'",
-        "object-src 'none'",
+        "base-uri 'none'",
       ],
-      scriptDirective: {
-        resources: ["'self'", "https://static.cloudflareinsights.com", "https://cloud.umami.is"],
-      },
     },
   },
   vite: {

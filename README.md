@@ -13,11 +13,10 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 
 - **Pedido pelo WhatsApp:** todos os botões abrem a conversa com a loja com a mensagem já iniciada.
 - **Pouco texto:** a página mostra o essencial (serviços, como pedir, onde fica) para quem só passa o olho.
-- **SEO local:** HTML estático, dados estruturados `LocalBusiness` (endereço, horário, geo),
+- **SEO local:** HTML estático, dados estruturados (endereço, horário, serviços, foto),
   sitemap, robots, Open Graph e títulos/descrições pensados para buscas como "xerox Rio Grande".
-- **Segurança:** sem servidor, formulário ou dados de clientes guardados. CSP gerada pelo Astro com hashes e
-  cabeçalhos de segurança.
-- **Monitoramento sem cookies:** Umami para cliques (WhatsApp, ligar, rota).
+- **Segurança:** sem servidor, formulário ou dados de clientes guardados. A CSP só libera o próprio site e o
+  mapa do Google.
 - **Visual próprio:** paleta laranja/marrom da loja com detalhes CMYK, ilustração em SVG inline,
   tipografia variável auto-hospedada, contraste AA nos botões e `prefers-reduced-motion`.
 - **Desempenho:** quase nenhum JavaScript no cliente, fotos convertidas para WebP em vários tamanhos no build
@@ -30,7 +29,6 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 | Framework | [Astro 7](https://astro.build) (páginas estáticas) |
 | Estilo | [Tailwind CSS 4](https://tailwindcss.com) |
 | Hospedagem | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (só arquivos estáticos) |
-| Analytics | [Umami](https://umami.is) e/ou Cloudflare Web Analytics |
 | Ícones / fontes | [Lucide](https://lucide.dev) · Bricolage Grotesque e Inter (Fontsource) |
 
 ## Estrutura
@@ -39,12 +37,12 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 src/
 ├── config.ts              # dados do negócio, serviços, textos: quase tudo se edita aqui
 ├── components/            # seções da página (Hero, Services, HowItWorks, Contact…)
-├── layouts/Layout.astro   # <head>, SEO, dados estruturados, scripts de analytics
+├── layouts/Layout.astro   # <head>, SEO, dados estruturados
 ├── pages/
 │   ├── index.astro
 │   ├── 404.astro
 │   └── robots.txt.ts
-├── assets/loja.jpg        # foto da fachada (otimizada no build)
+├── assets/                # foto da fachada (otimizada no build)
 └── styles/global.css      # tema (cores, fontes) e componentes base
 public/                    # favicon, imagem de compartilhamento, _headers
 wrangler.jsonc             # nome do projeto e pasta publicada na Cloudflare
@@ -68,49 +66,34 @@ npm run dev      # http://localhost:4321  (use `npm run dev -- --host` para abri
 
 ## Configuração
 
-### Conteúdo (`src/config.ts`)
-Nome, contatos, endereço, horários, serviços e mensagem inicial do WhatsApp.
-
-### Chaves públicas (`src/config.ts`)
-`umamiWebsiteId` e `analyticsToken` aparecem no HTML por natureza e não dão acesso a nada sozinhas.
-Vazias = recurso desligado.
+Tudo fica em `src/config.ts`: nome, títulos para o Google, contatos, endereço, horários, serviços e mensagem
+inicial do WhatsApp.
 
 ## Publicar
 
 1. **Domínio na Cloudflare:** adicionar o domínio e apontar os *nameservers*.
-2. **Umami (opcional):** adicionar o site e copiar o Website ID para `src/config.ts`.
-3. **Deploy**, de um destes jeitos:
+2. **Deploy**, de um destes jeitos:
    - **Pelo painel, sem computador:** *Workers & Pages > Create application > GitHub*, escolher este
      repositório e usar `npm run build` como *build command* e `npx wrangler deploy` como *deploy command*.
      Cada mudança na branch principal publica o site de novo.
    - **Pelo terminal:** `npx wrangler login` e `npm run deploy`.
-4. **Domínio:** *Workers & Pages > multicopias > Settings > Domains & Routes*:
+3. **Domínio:** *Workers & Pages > multicopias > Settings > Domains & Routes*:
    adicionar o domínio com e sem `www` e criar uma *Redirect Rule* para a versão canônica (`url`).
-5. **Painel da Cloudflare:** *Always Use HTTPS*.
-6. **Google:** Search Console (enviar `sitemap-index.xml`) e Perfil da Empresa apontando para o site.
+4. **Painel da Cloudflare:** *Always Use HTTPS*.
+5. **Google**, que é o que mais ajuda a loja a ser encontrada:
+   - **Perfil da Empresa:** link do site, categorias de copiadora e papelaria, horário, fotos e pedidos de
+     avaliação. Nome, endereço e telefone devem ficar iguais aos do site.
+   - **Search Console:** verificar o domínio e enviar `sitemap-index.xml`. Mostra o que as pessoas buscaram.
 
 Se o deploy reclamar de `dist/server/wrangler.json`, apague a pasta `.wrangler`: ela é de uma versão antiga do projeto.
 
 ## Segurança
 
-- **Navegador:** CSP com hashes gerados no build (`security.csp`) e cabeçalhos em `public/_headers`
-  (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS).
-
-## Monitoramento
-
-| O quê | Onde |
-|---|---|
-| Visitas, origem, dispositivos | Umami (ou Cloudflare Web Analytics) |
-| Cliques nos botões | Umami > Events |
-| Buscas no Google | Google Search Console |
-
-Eventos do Umami (marcados com `data-umami-event` no HTML):
-
-| Evento | Quando | Detalhe |
-|---|---|---|
-| `whatsapp` | clique em qualquer botão de WhatsApp | `local`: `cabecalho`, `topo`, `como-funciona`, `contato`, `flutuante` |
-| `como-chegar` | abriu a rota no mapa | |
-| `ligar` | tocou em "Ligar" | |
+- **CSP:** hashes gerados no build (`security.csp` em `astro.config.ts`). Um script, imagem ou serviço de outro
+  domínio só funciona se for liberado ali.
+- **Cabeçalhos:** `public/_headers` (HSTS, proteção contra iframe, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+- **Dependências:** `npm audit fix` de tempos em tempos. O `overrides` do `package.json` traz a correção de dois
+  pacotes do `svgo` (usado pelo Astro no build) e pode sair quando o `svgo` atualizar os dele.
 
 ---
 

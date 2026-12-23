@@ -1,45 +1,47 @@
 ---
+import { getImage } from "astro:assets";
 import "../styles/global.css";
-import { site } from "../config";
+import photo from "../assets/multicopias-xerox-rio-grande.jpg";
+import { services, site } from "../config";
 
 interface Props {
   title?: string;
-  description?: string;
   noindex?: boolean;
 }
 
-const { title, description = site.description, noindex = false } = Astro.props;
+const { title, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.seoTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
+const storePhoto = await getImage({ src: photo, format: "jpg", width: 864 });
 
-// Domínio com e sem "www", para o Umami contar os dois
-const host = new URL(site.url).hostname.replace(/^www\./, "");
-const umamiDomains = `${host},www.${host}`;
-
-// Dados estruturados: ajudam o Google a mostrar endereço, horário e telefone
-const localBusiness = {
+// Dados estruturados: ajudam o Google a mostrar endereço, horário, telefone e serviços
+const store = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": "Store",
+  "@id": `${site.url}/#loja`,
   name: site.name,
+  alternateName: site.alternateName,
   description: site.description,
-  url: site.url,
-  image: ogImage.href,
+  url: `${site.url}/`,
+  image: [new URL(storePhoto.src, Astro.site).href, ogImage.href],
   telephone: `+${site.whatsapp}`,
-  ...(site.email && { email: site.email }),
   address: {
     "@type": "PostalAddress",
     streetAddress: site.address.street,
     addressLocality: site.address.city,
     addressRegion: site.address.state,
-    ...(site.address.zip && { postalCode: site.address.zip }),
+    postalCode: site.address.zip,
     addressCountry: "BR",
   },
   geo: { "@type": "GeoCoordinates", latitude: site.geo.lat, longitude: site.geo.lng },
   hasMap: site.mapsUrl,
-  areaServed: `${site.address.city}/${site.address.state}`,
-  openingHours: site.openingHours,
-  ...(site.instagram && { sameAs: [`https://instagram.com/${site.instagram}`] }),
+  areaServed: { "@type": "City", name: `${site.address.city}, ${site.address.state}` },
+  openingHoursSpecification: { "@type": "OpeningHoursSpecification", ...site.openingHours },
+  makesOffer: services.map((service) => ({
+    "@type": "Offer",
+    itemOffered: { "@type": "Service", name: service.title, description: service.text },
+  })),
 };
 ---
 
@@ -49,36 +51,29 @@ const localBusiness = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#fbf6ef" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="pt_BR" />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}: ${site.tagline} em ${site.address.city}/${site.address.state}`} />
-    <meta name="twitter:card" content="summary_large_image" />
-
-    <script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
     {
-      site.analyticsToken && (
-        // Cloudflare Web Analytics: estatísticas de acesso sem cookies (não exige aviso de cookies)
-        <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: site.analyticsToken })} />
-      )
-    }
-    {
-      site.umamiWebsiteId && (
-        // Umami: conta cliques nos botões (atributos data-umami-event). Só registra no domínio oficial
-        <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={site.umamiWebsiteId} data-domains={umamiDomains} />
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <meta name="description" content={site.description} />
+          <link rel="canonical" href={canonical} />
+          <link rel="sitemap" href="/sitemap-index.xml" />
+          <meta property="og:type" content="website" />
+          <meta property="og:locale" content="pt_BR" />
+          <meta property="og:site_name" content={site.name} />
+          <meta property="og:title" content={fullTitle} />
+          <meta property="og:description" content={site.description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${site.name}: cópias, impressões e papelaria em ${site.address.city}/${site.address.state}`} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <script type="application/ld+json" set:html={JSON.stringify(store)} />
+        </>
       )
     }
   </head>

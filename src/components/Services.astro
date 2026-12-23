@@ -19,11 +19,11 @@ const oddLast = services.length % 2 === 1 && "last:col-span-2";
   <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:flex lg:flex-wrap lg:justify-center">
     {
       services.map((service, i) => (
-        <li class:list={["group rounded-3xl border border-line bg-white p-5 lg:w-[calc((100%-3rem)/4)] transition hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 sm:p-6", oddLast]}>
+        <li class:list={["group rounded-3xl border border-line bg-white p-4 lg:w-[calc((100%-3rem)/4)] transition hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 sm:p-6", oddLast]}>
           <span class:list={["grid size-12 place-items-center rounded-2xl transition", accents[i % accents.length]]}>
             <ServiceIcon name={service.icon} class="size-6" />
           </span>
-          <h3 class="mt-5 text-lg font-bold leading-tight sm:text-xl">{service.title}</h3>
+          <h3 class="mt-5 text-[min(1.125rem,5vw)] font-bold leading-tight sm:text-xl">{service.title}</h3>
           <p class="mt-1 text-sm text-ink-soft">{service.text}</p>
         </li>
       ))
