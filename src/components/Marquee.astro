@@ -5,7 +5,7 @@ const dots = ["bg-cyan", "bg-magenta", "bg-yellow", "bg-orange"];
 ---
 
 <div class="overflow-hidden bg-cocoa py-4 text-paper">
-  <div class="flex w-max animate-marquee gap-8 font-display text-2xl font-bold sm:text-3xl">
+  <div class="flex w-max animate-marquee gap-8 hover:[animation-play-state:paused] font-display text-2xl font-bold sm:text-3xl">
     {
       [0, 1].map((copy) =>
         marquee.map((item, i) => (

@@ -1,34 +1,35 @@
 ---
+import WhatsAppIcon from "./WhatsAppIcon.astro";
+import { whatsappLink } from "../config";
+
 const steps = [
-  { title: "Conte o que precisa", text: "Pelo site ou WhatsApp. Descreva o pedido e, se tiver, anexe o arquivo.", color: "bg-amber" },
-  { title: "Aprove o orçamento", text: "Mandamos preço e prazo. Só imprimimos depois do seu OK.", color: "bg-orange text-white" },
-  { title: "Retire no balcão", text: "Avisamos quando estiver pronto. Não fazemos entregas.", color: "bg-brown text-white" },
+  { title: "Mande o pedido", text: "Com o arquivo.", color: "bg-amber text-ink" },
+  { title: "Aprove o preço", text: "Só imprimimos com seu OK.", color: "bg-orange text-white" },
+  { title: "Retire no balcão", text: "Não fazemos entregas.", color: "bg-paper text-ink" },
 ];
 ---
 
-<section id="como-funciona" class="bg-white py-20 md:py-28">
+<section id="como-funciona" class="bg-cocoa py-14 text-paper md:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <p class="eyebrow">Como funciona</p>
-    <h2 class="mt-3 max-w-xl text-4xl font-extrabold sm:text-5xl">No balcão ou pela internet</h2>
-    <p class="mt-4 max-w-2xl text-lg text-ink-soft">
-      Venha até nós com seu documento ou arquivos e fazemos o serviço com você.
-      Se preferir, adiante pela internet:
-    </p>
+    <h2 class="text-4xl font-extrabold sm:text-5xl">Peça pelo <span class="text-amber">WhatsApp</span></h2>
 
-    <ol class="mt-12 grid gap-8 md:grid-cols-3">
+    <ol class="mt-8 grid gap-6 md:mt-10 md:grid-cols-3">
       {
         steps.map((step, i) => (
-          <li class="relative flex gap-5 md:block">
-            <span class:list={["grid size-14 shrink-0 place-items-center rounded-full font-display text-2xl font-extrabold", step.color]}>
-              {i + 1}
-            </span>
-            <div class="md:mt-6">
+          <li class="flex items-center gap-4">
+            <span class:list={["grid size-14 shrink-0 place-items-center rounded-full font-display text-2xl font-extrabold", step.color]}>{i + 1}</span>
+            <div>
               <h3 class="text-xl font-bold">{step.title}</h3>
-              <p class="mt-1 text-ink-soft">{step.text}</p>
+              <p class="text-paper/70">{step.text}</p>
             </div>
           </li>
         ))
       }
     </ol>
+
+    <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp mt-9 w-full py-4 text-base sm:w-auto sm:px-8">
+      <WhatsAppIcon class="size-5" />
+      Pedir orçamento
+    </a>
   </div>
 </section>

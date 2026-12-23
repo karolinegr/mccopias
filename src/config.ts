@@ -4,12 +4,13 @@
 
 export const site = {
   name: "MultiCópias",
-  tagline: "Cópias & Impressões",
-  // Título que aparece no Google e na aba do navegador
-  seoTitle: "MultiCópias · Xerox, Cópias e Impressões em Rio Grande/RS",
-  // Aparece no Google (até ~155 caracteres)
+  // Como está na fachada e em listas telefônicas: ajuda o Google a ligar os dois nomes
+  alternateName: "Multi Cópias Xerox",
+  // Título no Google e na aba do navegador (até ~60 caracteres, com o que as pessoas buscam primeiro)
+  seoTitle: "Xerox, Cópias e Impressão em Rio Grande/RS | MultiCópias",
+  // Texto que aparece no Google (até ~155 caracteres)
   description:
-    "Xerox e cópias A4 e A3, impressão colorida e P&B, papel fotográfico, scanner, plastificação, encadernação e artigos de papelaria em Rio Grande/RS.",
+    "Xerox, impressão colorida e P&B, encadernação, plastificação e papelaria no Salgado Filho, em Rio Grande/RS, perto do IFRS. Orçamento pelo WhatsApp.",
   // Endereço final do site (usado no SEO e no sitemap)
   url: "https://www.multicopias.com.br",
 
@@ -17,20 +18,21 @@ export const site = {
   whatsapp: "555332312526",
   whatsappMessage: "Olá! Vim pelo site e gostaria de um orçamento.",
   phoneDisplay: "(53) 3231-2526",
-  // Deixe vazio ("") para esconder do site
-  email: "",
-  instagram: "", // sem o @ (a loja não tem Instagram)
+  email: "mccopias@live.com",
 
   address: {
     street: "Rua Engenheiro Alfredo Huch, 447",
-    district: "Centro",
+    district: "Salgado Filho",
     city: "Rio Grande",
     state: "RS",
-    zip: "",
+    zip: "96201-460", // só para o Google, não aparece na página
     reference: "Pertinho do IFRS Campus Rio Grande",
   },
   // Link "Compartilhar" da ficha no Google Maps + coordenadas do pin
   mapsUrl: "https://maps.app.goo.gl/9RXy22McaaJUULDb8",
+  // Miniatura do mapa: no Google Maps, Compartilhar > Incorporar um mapa, copie só o endereço do src
+  mapsEmbed:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3386!2d-52.0885555!3d-32.0396555!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95119c6b3a9f8c8b%3A0x7048d8171f00a2e!2sMulti%20C%C3%B3pias%20Xerox!5e0!3m2!1spt-BR!2sbr!4v1766502000000!5m2!1spt-BR!2sbr",
   geo: { lat: -32.0396555, lng: -52.0885555 },
 
   hours: [
@@ -38,28 +40,24 @@ export const site = {
     { days: "Sáb e Dom", time: "Fechado" },
   ],
   hoursNote: "Não fechamos ao meio-dia",
-  // Chave pública do Turnstile (anti-robô). Vazia = chave de teste (só para desenvolvimento)
-  turnstileSiteKey: "",
-  // Token do Cloudflare Web Analytics. Vazio = desligado (ou ative direto pelo painel da Cloudflare)
-  analyticsToken: "",
-  // ID do site no Umami (contagem de cliques em WhatsApp, Como chegar, Ligar…). Vazio = desligado
-  umamiWebsiteId: "",
-
-  // Formato schema.org, para o Google mostrar o horário
-  openingHours: ["Mo-Fr 08:00-18:30"],
+  // O mesmo horário, no formato do Google
+  openingHours: {
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "08:00",
+    closes: "18:30",
+  },
 };
 
-export const mapsEmbed = `https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`;
 export const whatsappLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage)}`;
 
 export const services = [
-  { icon: "copy", title: "Cópias", text: "O famoso xerox, em A4 e A3." },
-  { icon: "printer", title: "Impressão", text: "Do seu arquivo para o papel: colorida ou preto e branco, A4 e A3." },
-  { icon: "image", title: "Papel fotográfico", text: "Imprima fotos, ou use papel mais grosso para trabalhos.", hideInForm: true },
-  { icon: "scan-line", title: "Scanner", text: "Seu documento ou foto vira arquivo no computador ou celular." },
-  { icon: "layers", title: "Plastificação", text: "Proteja documentos e fotos contra água e desgaste." },
-  { icon: "book-open", title: "Encadernação", text: "Trabalhos, apostilas e TCCs com acabamento caprichado." },
-  { icon: "pencil-ruler", title: "Artigos de papelaria", text: "Cadernos, canetas, pastas e o que mais precisar.", hideInForm: true },
+  { icon: "copy", title: "Xerox e cópias", text: "A4 e A3" },
+  { icon: "printer", title: "Impressão", text: "Colorida ou P&B" },
+  { icon: "image", title: "Papel fotográfico", text: "Fotos e trabalhos" },
+  { icon: "scan-line", title: "Scanner", text: "Documentos e fotos" },
+  { icon: "layers", title: "Plastificação", text: "Documentos e fotos" },
+  { icon: "book-open", title: "Encadernação", text: "TCCs e apostilas" },
+  { icon: "pencil-ruler", title: "Papelaria", text: "Cadernos, canetas, pastas" },
 ] as const;
 
 // Faixa animada (também ajuda no Google: as pessoas buscam "xerox")
@@ -68,19 +66,3 @@ export const marquee = [
   "Impressão em papel fotográfico", "Scanner de documentos", "Plastificação",
   "Encadernação", "Artigos de papelaria",
 ];
-
-// Opções que aparecem no formulário (o servidor só aceita estas). hideInForm: só aparece nos cards
-export const serviceOptions = [...services.filter((s) => !("hideInForm" in s)).map((s) => s.title), "Outro"];
-
-export const highlights = ["Atendimento no balcão", "Ou peça pelo celular ou computador", "Só imprimimos com sua aprovação"];
-
-// Tipos de arquivo aceitos no orçamento
-export const upload = {
-  maxFiles: 10,
-  maxTotalMB: 25,
-  extensions: [
-    "pdf", "jpg", "jpeg", "png", "webp", "heic", "gif",
-    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt",
-    "zip", "rar",
-  ],
-};

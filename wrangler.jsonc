@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "multicopias",
+  "compatibility_date": "2026-10-19",
+  // Site estático: a Cloudflare só entrega os arquivos de dist/, sem código no servidor
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

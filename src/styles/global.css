@@ -1,6 +1,18 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/inter";
+
+/* Só o alfabeto latino: cobre o português e evita publicar arquivos que ninguém baixa */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
 
 /* Laranja e marrom da loja + toques de CMYK de quem imprime */
 @theme {
@@ -63,9 +75,6 @@
   }
   .btn-whatsapp {
     @apply btn bg-whatsapp text-ink hover:brightness-95;
-  }
-  .eyebrow {
-    @apply inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-ink-soft;
   }
   /* "Grifado" com marca-texto */
   .highlight {

@@ -1,46 +1,38 @@
 ---
-import Check from "@lucide/astro/icons/check";
-import ArrowRight from "@lucide/astro/icons/arrow-right";
+import MapPin from "@lucide/astro/icons/map-pin";
 import HeroArt from "./HeroArt.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
-import { site, highlights, whatsappLink } from "../config";
+import { site, whatsappLink } from "../config";
 ---
 
 <section class="relative overflow-hidden">
   <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-16">
     <div>
-      <p class="eyebrow">
-        <span class="size-2 rounded-full bg-orange"></span>
-        {site.tagline} · {site.address.city}/{site.address.state}
-      </p>
-      <h1 class="mt-5 text-[2.75rem] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
-        Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
+      <h1>
+        <span class="flex items-center gap-2 font-sans text-sm font-semibold uppercase tracking-widest text-ink-soft">
+          <span class="size-2 rounded-full bg-orange"></span>
+          Xerox em {site.address.city}/{site.address.state}
+        </span>
+        <span class="mt-5 block text-[min(2.75rem,12.5vw)] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
+          Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
+        </span>
       </h1>
-      <p class="mt-5 max-w-md text-lg text-ink-soft">
-        Xerox, impressão colorida ou preto e branco, encadernação, plastificação e mais. Venha até a {site.name} ou peça seu orçamento pelo site ou WhatsApp.
-      </p>
 
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href="#orcamento" class="btn-primary group text-base" data-umami-event="botao-orcamento" data-umami-event-local="topo">
-          Pedir orçamento
-          <ArrowRight class="size-5 transition group-hover:translate-x-1" aria-hidden="true" />
-        </a>
-        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base" data-umami-event="whatsapp" data-umami-event-local="topo">
+        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base max-[22rem]:px-4">
           <WhatsAppIcon class="size-5" />
-          Mandar WhatsApp
+          Pedir orçamento no WhatsApp
         </a>
       </div>
 
-      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-        {
-          highlights.map((item) => (
-            <li class="flex items-center gap-1.5">
-              <Check class="size-4 text-orange-deep" stroke-width={3} aria-hidden="true" />
-              {item}
-            </li>
-          ))
-        }
-      </ul>
+      <!-- Endereço e horário logo no topo: é o que mais se procura no celular -->
+      <a href="#contato" class="mt-6 flex items-start gap-2 text-sm text-ink-soft hover:text-ink">
+        <MapPin class="mt-0.5 size-4 shrink-0 text-orange-deep" aria-hidden="true" />
+        <span>
+          <span class="font-semibold text-ink underline underline-offset-4">{site.address.street}, {site.address.district}</span><br />
+          {site.hours[0].days}, {site.hours[0].time}
+        </span>
+      </a>
     </div>
 
     <!-- Ilustração (SVG leve, sem imagens pesadas) -->
