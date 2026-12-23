@@ -53,12 +53,20 @@ export const whatsappLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComp
 export const whatsappFor = (service: string) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`${site.whatsappMessage} Serviço: ${service}.`)}`;
 
+// "art" é o desenho do card, em src/components/ServiceArt.astro
 export const services = [
-  { title: "Xerox e cópias", text: "A4 e A3" },
-  { title: "Impressão", text: "Colorida ou preto e branco" },
-  { title: "Papel fotográfico", text: "Fotos e trabalhos" },
-  { title: "Scanner", text: "Documentos e fotos" },
-  { title: "Plastificação", text: "Documentos e fotos" },
-  { title: "Encadernação", text: "TCCs e apostilas" },
-  { title: "Papelaria", text: "Cadernos, canetas, pastas" },
+  { art: "copias", title: "Xerox e cópias", text: "A4 e A3" },
+  { art: "impressao", title: "Impressão", text: "Colorida ou P&B" },
+  { art: "foto", title: "Papel fotográfico", text: "Fotos e trabalhos" },
+  { art: "scanner", title: "Scanner", text: "Documentos e fotos" },
+  { art: "plastificacao", title: "Plastificação", text: "Documentos e fotos" },
+  { art: "encadernacao", title: "Encadernação", text: "TCCs e apostilas" },
+  { art: "papelaria", title: "Papelaria", text: "Cadernos, canetas, pastas" },
+];
+
+// Faixa animada (também ajuda no Google: as pessoas buscam "xerox")
+export const marquee = [
+  "Xerox", "Cópias A4 e A3", "Impressão colorida", "Impressão preto e branco",
+  "Impressão em papel fotográfico", "Scanner de documentos", "Plastificação",
+  "Encadernação", "Artigos de papelaria",
 ];

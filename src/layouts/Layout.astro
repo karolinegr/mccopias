@@ -12,7 +12,7 @@ interface Props {
 const { title, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.seoTitle;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/og.jpg", Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
 const storePhoto = await getImage({ src: photo, format: "jpg", width: 864 });
 
 // Dados estruturados: ajudam o Google a mostrar endereço, horário, telefone e serviços
@@ -52,7 +52,7 @@ const store = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f2590c" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {
       noindex ? (

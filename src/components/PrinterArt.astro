@@ -1,0 +1,89 @@
+---
+// Impressora do topo: três folhas saem uma depois da outra (animação em global.css)
+const leds = ["fill-cyan", "fill-magenta", "fill-yellow", "fill-white"];
+// Retícula de impressão: pontos que diminuem do centro para fora
+const dots = Array.from({ length: 17 * 17 }, (_, i) => {
+  const x = 24 + (i % 17) * 32 + (Math.floor(i / 17) % 2) * 16;
+  const y = 14 + Math.floor(i / 17) * 32;
+  const r = 13 - Math.hypot(x - 280, y - 270) / 27;
+  return { x, y, r: Math.round(r * 10) / 10 };
+}).filter((dot) => dot.r > 1.5);
+---
+
+<svg viewBox="0 0 560 580" class="size-full overflow-visible" aria-hidden="true">
+  <defs>
+    <!-- A folha só aparece da fenda para baixo -->
+    <clipPath id="fenda"><rect x="0" y="330" width="560" height="420" /></clipPath>
+  </defs>
+
+  <g class="fill-[#d94a02]">{dots.map((dot) => <circle cx={dot.x} cy={dot.y} r={dot.r} />)}</g>
+  <circle cx="280" cy="270" r="196" class="fill-amber" />
+
+  <!-- Papel na bandeja de trás -->
+  <g transform="rotate(-3 280 130)">
+    <rect x="182" y="42" width="196" height="180" rx="6" class="fill-[#e9dccb]" />
+    <rect x="174" y="50" width="196" height="180" rx="6" class="fill-white" />
+  </g>
+  <path d="M150 196 L172 118 H388 L410 196 Z" class="fill-[#54331f]" />
+
+  <!-- Corpo -->
+  <rect x="84" y="178" width="392" height="130" rx="30" class="fill-cocoa" />
+  <path d="M114 178 H446 A30 30 0 0 1 476 208 H84 A30 30 0 0 1 114 178 Z" class="fill-[#5d3a25]" />
+  <rect x="62" y="262" width="436" height="136" rx="28" class="fill-[#4a2c1a]" />
+  <path d="M90 262 H470 A28 28 0 0 1 498 290 H62 A28 28 0 0 1 90 262 Z" class="fill-[#6a4329]" />
+
+  <!-- Painel -->
+  <rect x="112" y="220" width="92" height="28" rx="8" class="fill-cyan" />
+  <path d="M146 234 l8 8 l16 -16" class="fill-none stroke-white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  {leds.map((color, i) => <circle cx={352 + i * 28} cy="234" r="9" class={color} />)}
+
+  <!-- Fenda -->
+  <rect x="136" y="318" width="288" height="20" rx="10" class="fill-[#1d0f07]" />
+
+  <g clip-path="url(#fenda)">
+    <!-- 1. Foto -->
+    <g class="sheet">
+      <rect x="164" y="330" width="232" height="206" rx="4" class="fill-white" />
+      <rect x="178" y="344" width="204" height="162" class="fill-cyan" />
+      <circle cx="330" cy="392" r="26" class="fill-yellow" />
+      <path d="M178 470 L236 404 L284 452 L318 424 L382 478 V506 H178 Z" class="fill-magenta" />
+      <path d="M178 492 Q240 462 300 488 T382 482 V506 H178 Z" class="fill-cocoa" />
+    </g>
+    <!-- 2. Trabalho encadernado -->
+    <g class="sheet sheet-2">
+      <rect x="164" y="330" width="232" height="206" rx="4" class="fill-white" />
+      <rect x="164" y="330" width="26" height="206" class="fill-magenta" />
+      <text x="214" y="420" class="fill-ink font-display text-[64px] font-extrabold">TCC</text>
+      <rect x="216" y="442" width="140" height="9" rx="4.5" class="fill-ink/25" />
+      <rect x="216" y="462" width="104" height="9" rx="4.5" class="fill-ink/25" />
+      <rect x="216" y="500" width="62" height="12" rx="6" class="fill-orange" />
+    </g>
+    <!-- 3. Teste de cor -->
+    <g class="sheet sheet-3">
+      <rect x="164" y="330" width="232" height="206" rx="4" class="fill-white" />
+      <g class="mix-blend-multiply">
+        <circle cx="250" cy="410" r="46" class="fill-cyan mix-blend-multiply" />
+        <circle cx="310" cy="410" r="46" class="fill-magenta mix-blend-multiply" />
+        <circle cx="280" cy="458" r="46" class="fill-yellow mix-blend-multiply" />
+      </g>
+    </g>
+  </g>
+
+  <!-- Lápis -->
+  <g class="animate-bob">
+    <g transform="rotate(-34 80 470)">
+      <rect x="-18" y="456" width="26" height="30" rx="8" class="fill-magenta" />
+      <rect x="4" y="456" width="20" height="30" class="fill-[#cfc6b8]" />
+      <rect x="22" y="456" width="130" height="30" class="fill-yellow" />
+      <rect x="22" y="471" width="130" height="15" class="fill-amber" />
+      <path d="M152 456 L192 471 L152 486 Z" class="fill-[#f6dcb8]" />
+      <path d="M178 465.8 L192 471 L178 476.2 Z" class="fill-ink" />
+    </g>
+  </g>
+
+  <!-- Clipes -->
+  <g class="animate-bob [animation-delay:-2.5s]">
+    <path d="M470 118 v52 a11 11 0 0 0 22 0 v-58 a17 17 0 0 0 -34 0 v54" transform="rotate(28 480 140)" class="fill-none stroke-white" stroke-width="6" stroke-linecap="round" />
+    <path d="M92 92 v40 a9 9 0 0 0 18 0 v-46 a14 14 0 0 0 -28 0 v42" transform="rotate(-24 96 110)" class="fill-none stroke-cocoa" stroke-width="5" stroke-linecap="round" />
+  </g>
+</svg>

@@ -1,27 +1,27 @@
 ---
-import Phone from "@lucide/astro/icons/phone";
 import Logo from "./Logo.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
-import { site, whatsappLink } from "../config";
+import { whatsappLink } from "../config";
 ---
 
-<!-- O cabeçalho é o toldo da loja: a barra marrom com recortes redondos fica sempre pendurada nele -->
-<header class="sticky top-0 z-40 bg-white">
+<header class="sticky top-0 z-40 border-b border-transparent bg-white" data-header>
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
     <Logo />
-    <nav class="hidden items-center gap-8 font-medium md:flex" aria-label="Principal">
-      <a href="/#servicos" class="underline-offset-8 hover:underline">Serviços</a>
-      <a href="/#como-funciona" class="underline-offset-8 hover:underline">Como funciona</a>
-      <a href="/#contato" class="underline-offset-8 hover:underline">Contato</a>
+    <nav class="hidden items-center gap-8 text-sm font-medium md:flex" aria-label="Principal">
+      <a href="/#servicos" class="hover:text-brown">Serviços</a>
+      <a href="/#como-funciona" class="hover:text-brown">Como funciona</a>
+      <a href="/#contato" class="hover:text-brown">Contato</a>
     </nav>
-    <a href={`tel:+${site.whatsapp}`} class="flex items-center gap-2 py-3 font-semibold md:hidden">
-      <Phone class="size-4" aria-hidden="true" />
-      Ligar
-    </a>
-    <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp px-4 py-2.5 max-md:hidden">
-      <WhatsAppIcon class="size-4" />
+    <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp px-5 py-2.5 text-sm">
+      <WhatsAppIcon class="size-4 max-[22rem]:hidden" />
       Orçamento
     </a>
   </div>
-  <div class="awning" aria-hidden="true"></div>
 </header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const onScroll = () => header.classList.toggle("border-line", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+</script>

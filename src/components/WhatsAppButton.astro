@@ -3,16 +3,16 @@ import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { whatsappLink } from "../config";
 ---
 
-<!-- Só no celular: no computador o cabeçalho já tem o botão -->
 <a
   href={whatsappLink}
   target="_blank"
   rel="noopener"
   data-whatsapp-float
   aria-label="Mandar mensagem no WhatsApp"
-  class="fixed bottom-5 right-4 z-30 grid size-15 place-items-center rounded-full bg-whatsapp text-ink shadow-lg shadow-ink/30 transition data-[away]:invisible data-[away]:opacity-0 md:hidden"
+  class="fixed bottom-5 right-5 z-30 grid size-15 place-items-center rounded-full bg-whatsapp text-ink shadow-lg shadow-ink/30 transition hover:scale-105 active:scale-95 data-[away]:invisible data-[away]:opacity-0"
 >
-  <WhatsAppIcon class="size-8" />
+  <span class="absolute inset-0 animate-ping rounded-full bg-whatsapp opacity-30 [animation-iteration-count:3]"></span>
+  <WhatsAppIcon class="relative size-8" />
 </a>
 
 <script>

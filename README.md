@@ -18,8 +18,8 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
   sitemap, robots, Open Graph e títulos/descrições pensados para buscas como "xerox Rio Grande".
 - **Segurança:** sem servidor, formulário ou dados de clientes guardados. A CSP só libera o próprio site e o
   mapa do Google.
-- **Visual da própria loja:** o cabeçalho é o toldo, e as cores são da parede e do azulejo marrom da fachada.
-  Contraste AA e `prefers-reduced-motion`.
+- **Visual próprio:** laranja da loja com as cores da impressão (CMYK), impressora animada no topo e um desenho
+  para cada serviço, tudo em SVG no próprio HTML. Contraste AA e `prefers-reduced-motion`.
 - **Desempenho:** quase nenhum JavaScript no cliente, fotos convertidas para WebP em vários tamanhos no build
   e fontes auto-hospedadas.
 
@@ -30,7 +30,7 @@ levar a pessoa direto para o **WhatsApp** da loja, com páginas estáticas e cus
 | Framework | [Astro 7](https://astro.build) (páginas estáticas) |
 | Estilo | [Tailwind CSS 4](https://tailwindcss.com) |
 | Hospedagem | [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) (só arquivos estáticos) |
-| Ícones / fontes | [Lucide](https://lucide.dev) · Archivo (Fontsource) |
+| Ícones / fontes | [Lucide](https://lucide.dev) · Bricolage Grotesque e Inter (Fontsource) |
 
 ## Estrutura
 

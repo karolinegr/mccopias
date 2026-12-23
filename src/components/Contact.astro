@@ -1,66 +1,89 @@
 ---
+import { Image } from "astro:assets";
 import MapPin from "@lucide/astro/icons/map-pin";
+import Clock from "@lucide/astro/icons/clock";
+import Mail from "@lucide/astro/icons/mail";
+import Phone from "@lucide/astro/icons/phone";
+import Navigation from "@lucide/astro/icons/navigation";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
+import photo from "../assets/multicopias-xerox-rio-grande.jpg";
 import { site, whatsappLink } from "../config";
 
 const { address } = site;
 ---
 
-<section id="contato" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:grid md:grid-cols-2 md:gap-12 md:py-24 lg:grid-cols-[2fr_3fr]">
-  <div>
-    <h2>Onde estamos</h2>
+<section id="contato" class="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+  <h2 class="text-5xl font-extrabold sm:text-6xl">Onde estamos</h2>
 
-    <div class="mt-8 divide-y divide-line border-y border-line">
-      <div class="py-5">
-        <h3 class="text-xl">Endereço</h3>
-        <address class="mt-1 not-italic">
-          {address.street}<br />
-          {address.district}, {address.city}/{address.state}
-        </address>
-        <a href={site.mapsUrl} target="_blank" rel="noopener" class="btn mt-4 bg-cocoa text-white hover:bg-ink">Como chegar</a>
+  <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div class="flex flex-col rounded-3xl bg-hot p-6">
+      <MapPin class="size-7" aria-hidden="true" />
+      <h3 class="mt-6 text-xl font-bold">Endereço</h3>
+      <address class="mt-1 not-italic">
+        {address.street}<br />
+        {address.district} · {address.city}/{address.state}
+      </address>
+      <p class="mb-6 mt-3 inline-flex w-fit rounded-full bg-white/30 px-3 py-1 text-sm font-semibold">{address.reference}</p>
+      <a href={site.mapsUrl} target="_blank" rel="noopener" class="btn mt-auto bg-cocoa text-paper hover:bg-ink">
+        <Navigation class="size-4" aria-hidden="true" />
+        Como chegar
+      </a>
+    </div>
+
+    <div class="relative h-64 overflow-hidden rounded-3xl border border-line bg-white md:h-auto">
+      <!-- Aparece enquanto o mapa carrega -->
+      <div class="absolute inset-0 grid place-content-center justify-items-center gap-2 p-6 text-center" aria-hidden="true">
+        <MapPin class="size-8 text-orange-deep" />
+        <p class="text-sm text-ink-soft">{address.street}</p>
       </div>
+      <iframe
+        src={site.mapsEmbed}
+        title={`Mapa com a localização da ${site.name}`}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        class="absolute inset-0 size-full border-0"></iframe>
+    </div>
 
-      <div class="py-5">
-        <h3 class="text-xl">Horário</h3>
-        <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-6">
-          {
-            site.hours.map((h) => (
-              <>
-                <dt>{h.days}</dt>
-                <dd>{h.time}</dd>
-              </>
-            ))
-          }
-        </dl>
-      </div>
+    <Image
+      src={photo}
+      alt={`Fachada laranja da ${site.name} no bairro ${address.district}, em ${address.city}/${address.state}, com toldo "Multi Cópias Xerox"`}
+      widths={[400, 800]}
+      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+      class="aspect-4/3 size-full rounded-3xl object-cover md:aspect-auto md:h-80"
+    />
 
-      <div class="py-5">
-        <h3 class="text-xl">Telefone e WhatsApp</h3>
-        <p class="mt-1">{site.phoneDisplay}<br />WhatsApp só por mensagem.</p>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp"><WhatsAppIcon class="size-4" /> Mensagem</a>
-          <a href={`tel:+${site.whatsapp}`} class="btn border border-ink hover:bg-line">Ligar</a>
-        </div>
-      </div>
+    <div class="rounded-3xl bg-amber p-6">
+      <Clock class="size-7" aria-hidden="true" />
+      <h3 class="mt-6 text-xl font-bold">Horário</h3>
+      <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4">
+        {
+          site.hours.map((h) => (
+            <>
+              <dt>{h.days}</dt>
+              <dd class="whitespace-nowrap font-semibold">{h.time}</dd>
+            </>
+          ))
+        }
+      </dl>
+      <p class="mt-4 inline-flex w-fit rounded-full bg-white/50 px-3 py-1 text-sm font-semibold">{site.hoursNote}</p>
+    </div>
 
-      <div class="py-5">
-        <h3 class="text-xl">E-mail</h3>
-        <a href={`mailto:${site.email}`} class="mt-1 inline-block underline underline-offset-4">{site.email}</a>
+    <div class="rounded-3xl bg-pink p-6 text-white md:col-span-2">
+      <Phone class="size-7" aria-hidden="true" />
+      <h3 class="mt-6 text-xl font-bold">Telefone e WhatsApp</h3>
+      <p class="mt-1 whitespace-nowrap font-display text-3xl font-bold">{site.phoneDisplay}</p>
+      <p class="mt-2 text-sm text-white">WhatsApp só por mensagem.</p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp px-5 py-2.5 text-sm">
+          <WhatsAppIcon class="size-4" /> Mensagem
+        </a>
+        <a href={`tel:+${site.whatsapp}`} class="btn border border-white/40 px-5 py-2.5 text-sm hover:bg-white/10">
+          <Phone class="size-4" aria-hidden="true" /> Ligar
+        </a>
+        <a href={`mailto:${site.email}`} class="btn border border-white/40 px-5 py-2.5 text-sm hover:bg-white/10">
+          <Mail class="size-4" aria-hidden="true" /> {site.email}
+        </a>
       </div>
     </div>
-  </div>
-
-  <div class="relative mt-8 h-80 overflow-hidden rounded-lg border border-line md:mt-0 md:h-auto">
-    <!-- Aparece enquanto o mapa carrega -->
-    <div class="absolute inset-0 grid place-content-center justify-items-center gap-2 p-6 text-center" aria-hidden="true">
-      <MapPin class="size-8 text-wall" />
-      <p class="text-ink-soft">{address.street}</p>
-    </div>
-    <iframe
-      src={site.mapsEmbed}
-      title={`Mapa com a localização da ${site.name}`}
-      loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade"
-      class="absolute inset-0 size-full border-0"></iframe>
   </div>
 </section>

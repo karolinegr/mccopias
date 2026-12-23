@@ -2,80 +2,147 @@
 
 /* Só o alfabeto latino: cobre o português e evita publicar arquivos que ninguém baixa */
 @font-face {
-  font-family: "Archivo Variable";
+  font-family: "Bricolage Grotesque Variable";
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Inter Variable";
   font-display: swap;
   font-weight: 100 900;
-  font-stretch: 62% 125%;
-  src: url("@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2") format("woff2-variations");
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
 }
 
-/* Cores tiradas da fachada: parede, toldo e azulejo marrom */
+/* Laranja e marrom da loja + toques de CMYK de quem imprime */
 @theme {
-  --color-wall: #b84a34;
-  --color-awning: #693521;
-  --color-awning-light: #f3ece1;
-  --color-cocoa: #2f2017;
-  --color-ink: #21160f;
-  --color-ink-soft: #64564c;
-  --color-line: #e2dad1;
-
-  /* Logo */
+  --color-paper: #ffffff;
+  --color-hot: #f2590c; /* laranja do topo e dos cards: AA com texto escuro */
+  --color-pink: #d6007f; /* magenta com contraste AA para texto branco */
+  --color-ink: #2b1a10;
+  --color-ink-soft: #6e5c4f;
+  --color-line: #ecdfd0;
   --color-orange: #f26b1d;
-  --color-orange-deep: #d04a06;
+  --color-orange-deep: #d04a06; /* laranja de botão: contraste AA com texto branco */
   --color-amber: #ffb627;
   --color-brown: #8a4f2a;
-
+  --color-cocoa: #3a2214;
+  --color-cyan: #00aeef;
+  --color-magenta: #ec008c;
+  --color-yellow: #ffe500;
   --color-whatsapp: #25d366;
-  --color-whatsapp-deep: #0f7a3d; /* ícone sobre fundo branco */
 
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-bob: bob 5s ease-in-out infinite;
+  --animate-scan: scan 2.6s ease-in-out infinite alternate;
+  @keyframes bob {
+    50% {
+      translate: 0 -8px;
+    }
+  }
+  @keyframes scan {
+    to {
+      translate: 0 54px;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-white text-ink font-sans antialiased;
+    @apply overflow-x-clip bg-paper text-ink font-sans antialiased;
   }
   h1, h2, h3 {
-    @apply font-display text-balance;
-  }
-  h2 {
-    @apply text-4xl leading-none sm:text-5xl;
+    @apply font-display tracking-tight text-balance;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-current;
+    @apply outline-2 outline-offset-2 outline-orange;
   }
-}
-
-/* Letra de letreiro: pesada e um pouco estreita */
-@utility font-display {
-  font-weight: 800;
-  font-stretch: 84%;
-  letter-spacing: -0.015em;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold transition-colors;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-semibold transition active:scale-[.97];
 }
 
 @layer components {
+  .btn-primary {
+    @apply btn bg-orange-deep text-white hover:bg-brown;
+  }
   .btn-whatsapp {
     @apply btn bg-whatsapp text-ink hover:brightness-95;
   }
-  /* Barra do toldo com recortes redondos */
-  .awning {
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 20px;
-    pointer-events: none;
-    background: var(--color-awning);
-    mask:
-      linear-gradient(#000 0 0) top / 100% 7px no-repeat,
-      radial-gradient(circle at 50% 6px, #000 13px, transparent 13.5px) 50% 0 / 28px 100% repeat-x;
+  /* Botão com relevo, que afunda ao tocar */
+  .btn-pop {
+    box-shadow: 0 6px 0 var(--color-ink);
+    &:active {
+      translate: 0 6px;
+      box-shadow: 0 0 0 var(--color-ink);
+    }
+  }
+
+  /* Folhas da impressora: sai da fenda, para um instante e cai */
+  .sheet {
+    animation: print 9s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+  }
+  .sheet-2 {
+    animation-delay: 3s;
+    animation-fill-mode: backwards;
+  }
+  .sheet-3 {
+    animation-delay: 6s;
+    animation-fill-mode: backwards;
+  }
+
+  /* Conversa: "espera" esconde, "toca" mostra uma mensagem de cada vez */
+  [data-chat="espera"] .bubble {
+    opacity: 0;
+  }
+  [data-chat="toca"] .bubble {
+    animation-name: pop;
+    animation-duration: 0.35s;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+  }
+}
+
+@keyframes print {
+  0% {
+    translate: 0 -210px;
+  }
+  18%,
+  33% {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  41% {
+    translate: 0 200px;
+    rotate: 5deg;
+    opacity: 0;
+  }
+  42%,
+  100% {
+    translate: 0 -210px;
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.9;
   }
 }
 
@@ -83,7 +150,16 @@
   html {
     scroll-behavior: auto;
   }
-  * {
+  /* Sem movimento, só a primeira folha fica à mostra */
+  .sheet-2, .sheet-3 {
+    display: none;
+  }
+  .sheet {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
