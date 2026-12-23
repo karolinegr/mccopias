@@ -16,7 +16,7 @@ anexos e WhatsApp), com páginas estáticas, servidor mínimo e custo zero de ho
   ou e-mail (só o campo escolhido aparece e é obrigatório). Aceita até 10 arquivos/25 MB,
   com arrastar e soltar e barra de progresso de upload. Se o envio falhar, oferece mandar o mesmo
   pedido pelo WhatsApp.
-- **E-mail para a loja** com os anexos, o canal preferido em destaque e botão que abre a conversa
+- **E-mail para a loja** com links para baixar os arquivos, o canal preferido em destaque e botão que abre a conversa
   no WhatsApp do cliente com a mensagem já iniciada.
 - **SEO local:** HTML estático, dados estruturados `LocalBusiness` (endereço, horário, geo),
   sitemap, robots, Open Graph e títulos/descrições pensados para buscas como "xerox Rio Grande".
@@ -33,9 +33,10 @@ anexos e WhatsApp), com páginas estáticas, servidor mínimo e custo zero de ho
 
 | | |
 |---|---|
-| Framework | [Astro 7](https://astro.build) (páginas estáticas + 1 rota no servidor) |
+| Framework | [Astro 7](https://astro.build) (páginas estáticas + API no servidor) |
 | Estilo | [Tailwind CSS 4](https://tailwindcss.com) |
 | Hospedagem | [Cloudflare Workers](https://workers.cloudflare.com) (adapter `@astrojs/cloudflare`) |
+| Anexos | [Cloudflare R2](https://developers.cloudflare.com/r2/), apagados após 7 dias |
 | E-mail | [Resend](https://resend.com) (API HTTP) |
 | Anti-robô | [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) |
 | Analytics | [Umami](https://umami.is) e/ou Cloudflare Web Analytics |
@@ -50,16 +51,22 @@ src/
 ├── layouts/Layout.astro   # <head>, SEO, dados estruturados, scripts de analytics
 ├── lib/
 │   ├── quote-email.ts     # HTML do e-mail enviado para a loja
-│   └── contact.ts         # telefone e e-mail: mesma validação no navegador e no servidor
+│   ├── contact.ts         # telefone e e-mail: mesma validação no navegador e no servidor
+│   ├── signing.ts         # autorizações de upload e links de download assinados
+│   ├── uploads.ts         # regras dos anexos e acesso ao R2
+│   └── turnstile.ts       # verificação anti-robô
 ├── pages/
 │   ├── index.astro
 │   ├── obrigado.astro     # confirmação para envio sem o script do formulário
 │   ├── 404.astro
 │   ├── robots.txt.ts
-│   └── api/orcamento.ts   # recebe o formulário, valida e envia o e-mail
+│   └── api/
+│       ├── orcamento.ts   # recebe o formulário, valida e envia o e-mail
+│       └── arquivos/      # autoriza e recebe os anexos (R2) e serve os downloads da loja
 ├── assets/loja.jpg        # foto da fachada (otimizada no build)
 └── styles/global.css      # tema (cores, fontes) e componentes base
 public/                    # favicon, imagem de compartilhamento, _headers
+wrangler.jsonc             # nome do Worker e bucket dos anexos
 ```
 
 ## Rodar localmente
@@ -71,7 +78,7 @@ npm run dev      # http://localhost:4321  (use `npm run dev -- --host` para abri
 ```
 
 Sem `.env`, o formulário funciona com as chaves de teste do Turnstile e o pedido só aparece
-no terminal. Para testar o envio real: `cp .env.example .env` e preencha.
+no terminal (os anexos ficam num R2 simulado, na pasta `.wrangler`). Para testar o envio real: `cp .env.example .env` e preencha.
 
 | Comando | O que faz |
 |---|---|
@@ -79,7 +86,7 @@ no terminal. Para testar o envio real: `cp .env.example .env` e preencha.
 | `npm run build` | gera o site em `dist/` |
 | `npm run preview` | roda a versão de produção localmente (inclui a CSP) |
 | `npm run check` | checagem de tipos |
-| `npm test` | testes de telefone e e-mail |
+| `npm test` | testes de telefone, e-mail e assinaturas |
 | `npm run deploy` | build + publicação na Cloudflare |
 
 ## Configuração
@@ -97,6 +104,7 @@ Ficam só na Cloudflare (`npx wrangler secret put NOME`) ou no `.env` local, **n
 | `EMAIL_TO` | quem recebe os pedidos (aceita vários, separados por vírgula) |
 | `EMAIL_FROM` | remetente, de um domínio verificado no Resend |
 | `TURNSTILE_SECRET_KEY` | validação do anti-robô (obrigatória em produção) |
+| `UPLOAD_SECRET` | assina uploads e links dos anexos (obrigatória em produção): texto longo e aleatório, como o de `openssl rand -hex 32`. Trocar invalida os links já enviados |
 
 ### Chaves públicas (`src/config.ts`)
 `turnstileSiteKey`, `umamiWebsiteId` e `analyticsToken` aparecem no HTML por natureza e
@@ -109,21 +117,27 @@ o formulário só funciona em desenvolvimento e o build mostra um aviso.
 2. **Resend:** verificar o domínio (registros DNS) e criar uma API key.
 3. **Turnstile:** criar um widget (modo *Managed*) para o domínio e copiar a Site Key para `src/config.ts`.
 4. **Umami (opcional):** adicionar o site e copiar o Website ID para `src/config.ts`.
-5. **Secrets e deploy:**
+5. **R2 (anexos):** ativar o R2 no painel, criar o bucket privado `multicopias-arquivos` e, em
+   *Settings > Object Lifecycle Rules*, criar uma regra para apagar os objetos após 7 dias. Pelo terminal:
    ```bash
    npx wrangler login
+   npx wrangler r2 bucket create multicopias-arquivos
+   npx wrangler r2 bucket lifecycle add multicopias-arquivos apagar-anexos --expire-days 7
+   ```
+   Sem o bucket, o deploy falha. Sem a regra, os links expiram, mas os arquivos continuam guardados.
+6. **Secrets e deploy:**
+   ```bash
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put EMAIL_TO
    npx wrangler secret put EMAIL_FROM
    npx wrangler secret put TURNSTILE_SECRET_KEY
+   npx wrangler secret put UPLOAD_SECRET
    npm run deploy
    ```
-6. **Domínio no Worker:** *Workers & Pages > multicopias > Settings > Domains & Routes*:
+7. **Domínio no Worker:** *Workers & Pages > multicopias > Settings > Domains & Routes*:
    adicionar o domínio com e sem `www` e criar uma *Redirect Rule* para a versão canônica (`url`).
-7. **Painel da Cloudflare:** *Bot Fight Mode*, uma *Rate limiting rule* para `POST /api/orcamento`
+8. **Painel da Cloudflare:** *Bot Fight Mode*, uma *Rate limiting rule* para caminhos que começam com `/api/`
    e *Always Use HTTPS*.
-8. **Plano do Workers:** o plano gratuito dá 10 ms de CPU por envio, e cada 1 MB de anexo gasta cerca
-   de 15 ms (medido localmente). Para aceitar anexos com segurança, use o plano pago (US$ 5/mês) ou envie os arquivos direto para o R2.
 9. **Google:** Search Console (enviar `sitemap-index.xml`) e Perfil da Empresa apontando para o site.
 
 ## Segurança
@@ -133,9 +147,10 @@ o formulário só funciona em desenvolvimento e o build mostra um aviso.
 - **Entrada do usuário:** escapada no HTML do e-mail; caracteres de controle e quebras de linha
   removidos de campos de uma linha e nomes de arquivo (evita injeção de cabeçalho); serviços
   validados contra uma lista; e-mail/telefone validados conforme o canal escolhido.
-- **Arquivos:** lista de extensões permitidas, limite de quantidade e tamanho (envios grandes
-  recusados antes de serem lidos). O Worker não guarda nada, mas os anexos
-  ficam na caixa de entrada da loja e por 30 dias no Resend.
+- **Arquivos:** lista de extensões permitidas, limite de quantidade e tamanho. Depois do Turnstile, o servidor
+  assina uma autorização que vale 2 horas e só para aqueles arquivos e tamanhos. Eles vão direto para um bucket
+  privado e a loja baixa por links assinados, que expiram em 7 dias. O download nunca abre no navegador como
+  página do site. Quem tiver o link consegue baixar: não encaminhe o e-mail para terceiros.
 - **CSRF:** `security.checkOrigin` do Astro.
 - **Navegador:** CSP com hashes gerados no build (`security.csp`) e cabeçalhos em `public/_headers`
   (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS).
@@ -163,7 +178,7 @@ Eventos do Umami (marcados com `data-umami-event` no HTML):
 | `orcamento-erro` | falha no envio | `status` |
 
 Eventos nos logs do Worker: `orcamento_enviado`, `orcamento_bloqueado` (`motivo`),
-`erro_envio`, `erro_config`, todos sem dados pessoais.
+`erro_envio`, `erro_upload`, `erro_config`, todos sem dados pessoais.
 
 ---
 

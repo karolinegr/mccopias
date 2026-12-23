@@ -16,7 +16,7 @@ if (import.meta.env.PROD && !site.turnstileSiteKey) {
 const turnstileSiteKey = site.turnstileSiteKey || "1x00000000000000000000AA";
 const promises = [
   { icon: ThumbsUp, text: "Nada é impresso sem a sua aprovação." },
-  { icon: ShieldCheck, text: "Seus arquivos são usados só para o seu pedido." },
+  { icon: ShieldCheck, text: `Seus arquivos são apagados do site após ${upload.retentionDays} dias.` },
   { icon: Store, text: "Retirada no balcão (não fazemos entregas)." },
 ];
 const channels = [
@@ -350,6 +350,62 @@ const inputClass =
     return false;
   }
 
+  const GENERIC_ERROR = "Não conseguimos enviar agora. Tente de novo ou chame no WhatsApp.";
+
+  class SendError extends Error {
+    constructor(
+      message: string,
+      public status = 0, // 0 = não chegou ao servidor
+    ) {
+      super(message);
+    }
+  }
+
+  // XHR (em vez de fetch) para mostrar o progresso do upload
+  function request(method: string, url: string, body: XMLHttpRequestBodyInit, headers: Record<string, string> = {}, onProgress?: (bytes: number) => void) {
+    return new Promise<{ ticket?: string }>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open(method, url);
+      xhr.setRequestHeader("Accept", "application/json");
+      for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
+      if (onProgress) xhr.upload.addEventListener("progress", (ev) => onProgress(ev.loaded));
+      xhr.addEventListener("load", () => {
+        let result: { ok?: boolean; error?: string; ticket?: string } = {};
+        try {
+          result = JSON.parse(xhr.responseText);
+        } catch {}
+        if (xhr.status < 300 && result.ok) resolve(result);
+        else reject(new SendError(result.error ?? GENERIC_ERROR, xhr.status));
+      });
+      xhr.addEventListener("error", () => reject(new SendError("O envio foi interrompido. Verifique sua internet e tente de novo.")));
+      xhr.send(body);
+    });
+  }
+
+  // Pede autorização e manda um arquivo por vez. Devolve a autorização, que acompanha o pedido
+  async function uploadFiles(list: File[], token: string) {
+    const { ticket = "" } = await request("POST", "/api/arquivos", JSON.stringify({ token, files: list.map(({ name, size }) => ({ name, size })) }), {
+      "Content-Type": "application/json",
+    });
+    const total = list.reduce((sum, file) => sum + file.size, 0);
+    let sent = 0;
+    for (const [index, file] of list.entries()) {
+      setSending(true, list.length > 1 ? ` Enviando arquivo ${index + 1} de ${list.length}…` : " Enviando arquivo…");
+      const upload = () =>
+        request("PUT", `/api/arquivos?n=${index}`, file, { "Content-Type": "application/octet-stream", "X-Autorizacao": ticket }, (bytes) => {
+          progress.style.width = `${Math.min(100, ((sent + bytes) / total) * 100)}%`;
+        });
+      // Oscilação de internet no celular é comum: tenta mais uma vez antes de desistir
+      await upload().catch(async (error: SendError) => {
+        if (error.status !== 0 && error.status < 500) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        return upload();
+      });
+      sent += file.size;
+    }
+    return ticket;
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (submitButton.disabled) return;
@@ -360,47 +416,31 @@ const inputClass =
     }
 
     setSending(true, " Verificando…");
-    if (!(await waitForTurnstile())) {
-      setSending(false);
-      showError("Não conseguimos confirmar que você não é um robô. Se aparecer uma verificação acima, conclua e envie de novo.", true);
-      return;
-    }
-    const data = new FormData(form);
-    data.delete("arquivos");
-    files.forEach((file) => data.append("arquivos", file));
-
-    // XHR (em vez de fetch) para mostrar o progresso do upload
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", form.action);
-    xhr.setRequestHeader("Accept", "application/json");
-    xhr.upload.addEventListener("progress", (ev) => {
-      if (ev.lengthComputable) progress.style.width = `${(ev.loaded / ev.total) * 100}%`;
-    });
-    xhr.addEventListener("load", () => {
+    try {
+      if (!(await waitForTurnstile())) {
+        throw new SendError("Não conseguimos confirmar que você não é um robô. Se aparecer uma verificação acima, conclua e envie de novo.");
+      }
+      const data = new FormData(form);
+      data.delete("arquivos");
+      if (files.length) {
+        data.set("autorizacao", await uploadFiles([...files], String(data.get("cf-turnstile-response"))));
+        data.delete("cf-turnstile-response"); // já foi usado para autorizar os arquivos
+      }
+      setSending(true);
+      await request("POST", form.action, data);
+      window.umami?.track("orcamento-enviado", { arquivos: files.length });
+      form.hidden = true;
+      success.hidden = false;
+      success.scrollIntoView({ block: "center" }); // a suavidade vem do CSS e respeita prefers-reduced-motion
+      success.querySelector("h3")!.focus({ preventScroll: true }); // leitores de tela anunciam o resultado
+    } catch (error) {
+      const { message, status } = error instanceof SendError ? error : new SendError(GENERIC_ERROR);
+      showError(message, status === 0 || status >= 403);
+      window.umami?.track("orcamento-erro", { status });
+    } finally {
       setSending(false);
       window.turnstile?.reset(); // cada verificação vale para um envio só
-      let body: { ok?: boolean; error?: string } = {};
-      try {
-        body = JSON.parse(xhr.responseText);
-      } catch {}
-      if (xhr.status < 300 && body.ok) {
-        window.umami?.track("orcamento-enviado", { arquivos: files.length });
-        form.hidden = true;
-        success.hidden = false;
-        success.scrollIntoView({ block: "center" }); // a suavidade vem do CSS e respeita prefers-reduced-motion
-        success.querySelector("h3")!.focus({ preventScroll: true }); // leitores de tela anunciam o resultado
-      } else {
-        showError(body.error ?? "Não conseguimos enviar agora. Tente de novo ou chame no WhatsApp.", xhr.status === 0 || xhr.status >= 403);
-        window.umami?.track("orcamento-erro", { status: xhr.status });
-      }
-    });
-    xhr.addEventListener("error", () => {
-      setSending(false);
-      window.turnstile?.reset();
-      showError("O envio foi interrompido. Verifique sua internet e tente de novo.");
-    });
-    setSending(true);
-    xhr.send(data);
+    }
   });
 
   success.querySelector("[data-reset]")!.addEventListener("click", () => {

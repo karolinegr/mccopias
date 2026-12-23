@@ -1,0 +1,8 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "multicopias",
+  "compatibility_date": "2026-10-19",
+  "observability": { "enabled": true },
+  // Anexos dos orçamentos. O bucket precisa existir antes do deploy (veja "Publicar" no README)
+  "r2_buckets": [{ "binding": "ARQUIVOS", "bucket_name": "multicopias-arquivos" }]
+}

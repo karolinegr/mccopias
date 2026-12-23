@@ -45,6 +45,8 @@ export default defineConfig({
       EMAIL_TO: envField.string({ context: "server", access: "secret", optional: true }),
       // Chave secreta do Turnstile (anti-robô da Cloudflare)
       TURNSTILE_SECRET_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // Assina as autorizações de upload e os links de download dos anexos (qualquer texto longo e aleatório)
+      UPLOAD_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
       EMAIL_FROM: envField.string({
         context: "server",
         access: "secret",

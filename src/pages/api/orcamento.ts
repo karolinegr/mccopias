@@ -1,56 +1,35 @@
 import type { APIRoute } from "astro";
-import { RESEND_API_KEY, EMAIL_TO, EMAIL_FROM, TURNSTILE_SECRET_KEY } from "astro:env/server";
-import { serviceOptions, upload } from "../../config";
+import { RESEND_API_KEY, EMAIL_TO, EMAIL_FROM } from "astro:env/server";
+import { serviceOptions } from "../../config";
 import { isValidEmail, isValidPhone, nationalPhone } from "../../lib/contact";
+import { log } from "../../lib/log";
 import { quoteHtml, quoteSubject, type Quote } from "../../lib/quote-email";
+import { readTicket, type Ticket } from "../../lib/signing";
+import { turnstileError } from "../../lib/turnstile";
+import { downloadLinks, linksExpireAt, uploadConfig } from "../../lib/uploads";
 
 // Esta rota roda no servidor (as demais páginas são estáticas)
 export const prerender = false;
 
-// Chave de teste oficial da Cloudflare: aprova qualquer token. Só é usada em desenvolvimento.
-const TURNSTILE_TEST_SECRET = "1x0000000000000000000000000000000AA";
-const MAX_BODY_BYTES = (upload.maxTotalMB + 1) * 1024 * 1024;
+// Só texto: os arquivos vão antes, por /api/arquivos
+const MAX_BODY_BYTES = 128 * 1024;
 
 // Remove caracteres de controle (inclusive quebras de linha) de campos de uma linha só
 const oneLine = (value: string) => value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
 // Na mensagem, mantém quebras de linha e remove o resto
 const multiLine = (value: string) => value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
-// Nome de arquivo sem barras nem caracteres de controle
-const safeFilename = (name: string) => oneLine(name).replace(/[\/\\]+/g, "_").slice(-120) || "arquivo";
-
 const field = (data: FormData, key: string, max: number) => oneLine(String(data.get(key) ?? "")).slice(0, max);
 
-// Registros estruturados: aparecem em Workers > Logs no painel da Cloudflare (sem dados pessoais)
-const log = (evento: string, info: Record<string, unknown> = {}) => console.log(JSON.stringify({ evento, ...info }));
-
-async function verifyTurnstile(secret: string, token: string, ip: string | null) {
-  const body = new FormData();
-  body.append("secret", secret);
-  body.append("response", token);
-  if (ip) body.append("remoteip", ip);
-  try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body,
-      signal: AbortSignal.timeout(10_000),
-    });
-    const result = (await res.json()) as { success?: boolean };
-    return result.success === true;
-  } catch {
-    return false;
-  }
-}
-
-export const POST: APIRoute = async ({ request, redirect }) => {
+export const POST: APIRoute = async ({ request, redirect, url }) => {
   const wantsJson = request.headers.get("accept")?.includes("application/json");
   const fail = (error: string, status = 400) =>
     wantsJson ? Response.json({ ok: false, error }, { status }) : new Response(error, { status });
   const done = () => (wantsJson ? Response.json({ ok: true }) : redirect("/obrigado", 303));
 
-  // Recusa envios grandes demais antes de ler o conteúdo
+  const filesRefused = "Não foi possível enviar os arquivos por aqui. Recarregue a página ou chame no WhatsApp.";
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
     log("orcamento_bloqueado", { motivo: "tamanho" });
-    return fail(`Os arquivos passam de ${upload.maxTotalMB} MB. Para arquivos grandes, chame no WhatsApp.`, 413);
+    return fail(filesRefused, 413);
   }
 
   let data: FormData;
@@ -66,16 +45,24 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     return done();
   }
 
-  // Anti-robô (Turnstile)
-  const turnstileSecret = TURNSTILE_SECRET_KEY || (import.meta.env.DEV ? TURNSTILE_TEST_SECRET : undefined);
-  if (!turnstileSecret) {
-    log("erro_config", { motivo: "TURNSTILE_SECRET_KEY ausente" });
-    return fail("Envio indisponível no momento. Chame no WhatsApp!", 500);
-  }
-  const token = String(data.get("cf-turnstile-response") ?? "");
-  if (!token || !(await verifyTurnstile(turnstileSecret, token, request.headers.get("cf-connecting-ip")))) {
-    log("orcamento_bloqueado", { motivo: "turnstile" });
-    return fail("Não conseguimos confirmar que você não é um robô. Recarregue a página e tente de novo.", 403);
+  // Sem o script da página, os arquivos viriam no próprio formulário: avisa em vez de descartar em silêncio
+  if (data.getAll("arquivos").some((f) => f instanceof File && f.size > 0)) return fail(filesRefused);
+
+  // Com anexos, o anti-robô já foi conferido ao emitir a autorização; sem anexos, é conferido aqui
+  const ticketValue = String(data.get("autorizacao") ?? "");
+  let ticket: Ticket | null = null;
+  let files: Quote["arquivos"] = [];
+  if (ticketValue) {
+    const config = uploadConfig();
+    if (!config) return fail("Envio indisponível no momento. Chame no WhatsApp!", 500);
+    ticket = await readTicket(config.secret, ticketValue);
+    if (!ticket) return fail("O tempo para enviar os arquivos acabou. Envie o pedido de novo.", 403);
+    const links = await downloadLinks(ticket, url.origin, config);
+    if (!links) return fail("Algum arquivo não chegou inteiro. Envie o pedido de novo.");
+    files = links;
+  } else {
+    const blocked = await turnstileError(String(data.get("cf-turnstile-response") ?? ""), request.headers.get("cf-connecting-ip"));
+    if (blocked) return fail(blocked.error, blocked.status);
   }
 
   const quote: Quote = {
@@ -88,7 +75,8 @@ export const POST: APIRoute = async ({ request, redirect }) => {
       .map((s) => String(s))
       .filter((s) => serviceOptions.includes(s)),
     mensagem: multiLine(String(data.get("mensagem") ?? "")).slice(0, 3000),
-    arquivos: [],
+    arquivos: files,
+    linksAte: ticket ? linksExpireAt(ticket) : 0,
   };
 
   if (!quote.nome) return fail("Informe seu nome.");
@@ -100,17 +88,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   if (quote.telefone && !phoneOk) return fail("WhatsApp inválido: confira o DDD e o número.");
   if (quote.email && !isValidEmail(quote.email)) return fail("E-mail inválido.");
 
-  const files = data.getAll("arquivos").filter((f): f is File => f instanceof File && f.size > 0);
-  if (files.length > upload.maxFiles) return fail(`Envie no máximo ${upload.maxFiles} arquivos.`);
-  const totalSize = files.reduce((sum, f) => sum + f.size, 0);
-  if (totalSize > upload.maxTotalMB * 1024 * 1024) return fail(`Os arquivos passam de ${upload.maxTotalMB} MB.`, 413);
-  for (const file of files) {
-    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!upload.extensions.includes(ext)) return fail(`Tipo de arquivo não aceito: ${safeFilename(file.name)}`);
-  }
-  quote.arquivos = files.map((f) => ({ name: safeFilename(f.name), size: f.size }));
-
-  const stats = { preferencia: quote.preferencia, servicos: quote.servicos, arquivos: files.length, mb: +(totalSize / 1024 / 1024).toFixed(1) };
+  const stats = { preferencia: quote.preferencia, servicos: quote.servicos, arquivos: files.length, mb: +(files.reduce((sum, f) => sum + f.size, 0) / 1024 / 1024).toFixed(1) };
 
   if (!RESEND_API_KEY || !EMAIL_TO) {
     if (import.meta.env.DEV) {
@@ -122,28 +100,24 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     return fail("Envio indisponível no momento. Chame no WhatsApp!", 500);
   }
 
-  const attachments = await Promise.all(
-    files.map(async (file) => ({
-      filename: safeFilename(file.name),
-      // toBase64 nativo: o limite de CPU do Worker é curto e arquivos grandes pesam
-      content: new Uint8Array(await file.arrayBuffer()).toBase64(),
-    })),
-  );
-
   let response: Response;
   try {
     response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        // Cada autorização de anexos vale para um e-mail só, mesmo se for reaproveitada
+        ...(ticket && { "Idempotency-Key": ticket.id }),
+      },
       body: JSON.stringify({
         from: EMAIL_FROM,
         to: EMAIL_TO.split(",").map((e) => e.trim()).filter(Boolean),
         reply_to: quote.email || undefined,
         subject: quoteSubject(quote),
         html: quoteHtml(quote),
-        attachments,
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(20_000),
     });
   } catch (error) {
     log("erro_envio", { status: 0, detalhe: String(error).slice(0, 300), ...stats });

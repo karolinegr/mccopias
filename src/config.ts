@@ -78,6 +78,8 @@ export const highlights = ["Atendimento no balcão", "Ou peça pelo celular ou c
 export const upload = {
   maxFiles: 10,
   maxTotalMB: 25,
+  // Dias até os links dos arquivos expirarem. Ao mudar, mude também a regra de exclusão do bucket (README)
+  retentionDays: 7,
   extensions: [
     "pdf", "jpg", "jpeg", "png", "webp", "heic", "gif",
     "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "txt",
