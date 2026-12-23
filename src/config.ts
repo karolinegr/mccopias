@@ -50,15 +50,19 @@ export const site = {
 
 export const whatsappLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage)}`;
 
+export const whatsappFor = (service: string) =>
+  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`${site.whatsappMessage} Serviço: ${service}.`)}`;
+
+// "art" é o desenho do card, em src/components/ServiceArt.astro
 export const services = [
-  { icon: "copy", title: "Xerox e cópias", text: "A4 e A3" },
-  { icon: "printer", title: "Impressão", text: "Colorida ou P&B" },
-  { icon: "image", title: "Papel fotográfico", text: "Fotos e trabalhos" },
-  { icon: "scan-line", title: "Scanner", text: "Documentos e fotos" },
-  { icon: "layers", title: "Plastificação", text: "Documentos e fotos" },
-  { icon: "book-open", title: "Encadernação", text: "TCCs e apostilas" },
-  { icon: "pencil-ruler", title: "Papelaria", text: "Cadernos, canetas, pastas" },
-] as const;
+  { art: "copias", title: "Xerox e cópias", text: "A4 e A3" },
+  { art: "impressao", title: "Impressão", text: "Colorida ou P&B" },
+  { art: "foto", title: "Papel fotográfico", text: "Fotos e trabalhos" },
+  { art: "scanner", title: "Scanner", text: "Documentos e fotos" },
+  { art: "plastificacao", title: "Plastificação", text: "Documentos e fotos" },
+  { art: "encadernacao", title: "Encadernação", text: "TCCs e apostilas" },
+  { art: "papelaria", title: "Papelaria", text: "Cadernos, canetas, lápis, pastas e muito mais" },
+];
 
 // Faixa animada (também ajuda no Google: as pessoas buscam "xerox")
 export const marquee = [

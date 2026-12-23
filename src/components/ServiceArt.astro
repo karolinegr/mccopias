@@ -1,0 +1,150 @@
+---
+// Desenho de cada serviço. O grupo "move" se mexe quando a pessoa passa o mouse ou toca no card
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const lines = [44, 56, 68, 80];
+const rings = [22, 38, 54, 70, 86];
+const move = "transition-transform duration-300 ease-out origin-center [transform-box:fill-box]";
+---
+
+<svg viewBox={name === "papelaria" ? "-20 0 500 150" : "0 0 150 120"} class={className} aria-hidden="true">
+  {
+    name === "copias" && (
+      <>
+        <g transform="rotate(10 95 64)">
+          <g class={`${move} group-hover:translate-x-3 group-active:translate-x-3`}>
+            <rect x="62" y="16" width="70" height="92" rx="4" class="fill-amber" />
+          </g>
+        </g>
+        <g transform="rotate(-6 60 64)">
+          <rect x="26" y="14" width="70" height="92" rx="4" class="fill-white" />
+          <rect x="36" y="26" width="32" height="8" rx="4" class="fill-orange" />
+          {lines.map((y, i) => <rect x="36" y={y} width={i % 2 ? 38 : 50} height="5" rx="2.5" class="fill-ink/25" />)}
+        </g>
+      </>
+    )
+  }
+  {
+    name === "impressao" && (
+      <g transform="rotate(5 80 62)">
+        <rect x="40" y="12" width="82" height="98" rx="4" class="fill-white" />
+        <g class={`${move} group-hover:rotate-45 group-active:rotate-45`}>
+          <circle cx="70" cy="50" r="19" class="fill-cyan mix-blend-multiply" />
+          <circle cx="93" cy="50" r="19" class="fill-magenta mix-blend-multiply" />
+          <circle cx="81.5" cy="70" r="19" class="fill-yellow mix-blend-multiply" />
+        </g>
+      </g>
+    )
+  }
+  {
+    name === "foto" && (
+      <g class={`${move} group-hover:-rotate-6 group-active:-rotate-6`}>
+        <g transform="rotate(8 80 60)">
+          <rect x="34" y="10" width="92" height="102" rx="4" class="fill-white" />
+          <rect x="42" y="18" width="76" height="68" class="fill-cyan" />
+          <circle cx="98" cy="36" r="10" class="fill-yellow" />
+          <path d="M42 74 L64 48 L82 68 L96 56 L118 76 V86 H42 Z" class="fill-cocoa" />
+        </g>
+      </g>
+    )
+  }
+  {
+    name === "scanner" && (
+      <>
+        <rect x="38" y="12" width="78" height="98" rx="4" class="fill-white" />
+        <rect x="50" y="26" width="34" height="8" rx="4" class="fill-magenta" />
+        {lines.map((y, i) => <rect x="50" y={y + 2} width={i % 2 ? 38 : 54} height="5" rx="2.5" class="fill-ink/25" />)}
+        <g class="animate-scan">
+          <rect x="26" y="20" width="102" height="26" class="fill-cyan/35" />
+          <rect x="22" y="44" width="110" height="6" rx="3" class="fill-cyan" />
+        </g>
+      </>
+    )
+  }
+  {
+    name === "plastificacao" && (
+      <g transform="rotate(-8 78 62)">
+        <rect x="16" y="22" width="124" height="82" rx="12" class="fill-white/55" />
+        <rect x="26" y="32" width="104" height="62" rx="5" class="fill-white" />
+        <circle cx="50" cy="56" r="11" class="fill-orange" />
+        <path d="M32 86 a18 18 0 0 1 36 0 Z" class="fill-orange" />
+        <rect x="78" y="48" width="42" height="7" rx="3.5" class="fill-ink/60" />
+        <rect x="78" y="62" width="30" height="6" rx="3" class="fill-ink/25" />
+        <path d="M92 22 H112 L76 104 H56 Z" class={`fill-white/60 ${move} group-hover:translate-x-5 group-active:translate-x-5`} />
+      </g>
+    )
+  }
+  {
+    name === "encadernacao" && (
+      <g transform="rotate(6 80 60)">
+        <rect x="46" y="14" width="80" height="98" rx="4" class="fill-white" />
+        <g class={`${move} group-hover:-translate-x-1.5 group-active:-translate-x-1.5`}>
+          <rect x="38" y="10" width="80" height="98" rx="4" class="fill-cocoa" />
+          <text x="52" y="62" class="fill-white font-display text-[26px] font-extrabold">TCC</text>
+          <rect x="53" y="72" width="44" height="5" rx="2.5" class="fill-white/50" />
+          {rings.map((y) => <rect x="30" y={y} width="18" height="6" rx="3" class="fill-amber" />)}
+        </g>
+      </g>
+    )
+  }
+  {
+    name === "papelaria" && (
+      <>
+        <!-- Pasta com folhas -->
+        <path d="M46 58 h32 l8 10 h46 v72 H46 Z" class="fill-[#e08e00]" />
+        <rect x="56" y="48" width="66" height="70" rx="2" transform="rotate(-4 89 83)" class="fill-white" />
+        <path d="M40 78 h96 l-6 62 H46 Z" class="fill-amber" />
+        <!-- Caderno -->
+        <g transform="rotate(5 168 90)">
+          <rect x="140" y="44" width="64" height="96" rx="5" class="fill-pink" />
+          <rect x="156" y="60" width="38" height="20" rx="3" class="fill-white" />
+          <rect x="162" y="68" width="24" height="4" rx="2" class="fill-ink/40" />
+          {[54, 68, 82, 96, 110, 124].map((y) => <rect x="133" y={y} width="15" height="5" rx="2.5" class="fill-white" />)}
+        </g>
+        <!-- Porta-lápis: lápis, régua, caneta, tesoura -->
+        <g class={`${move} group-hover:-translate-y-2 group-active:-translate-y-2`}>
+          <g transform="rotate(-10 224 90)">
+            <path d="M216 32 L222 14 L228 32 Z" class="fill-[#f6dcb8]" />
+            <path d="M220 20 L222 14 L224 20 Z" class="fill-ink" />
+            <rect x="216" y="32" width="12" height="70" class="fill-yellow" />
+            <rect x="222" y="32" width="6" height="70" class="fill-amber" />
+          </g>
+          <rect x="230" y="8" width="17" height="94" rx="2" class="fill-white" />
+          {[16, 25, 34, 43, 52, 61, 70].map((y, i) => <rect x="230" y={y} width={i % 2 ? 5 : 9} height="2.5" class="fill-ink/60" />)}
+          <g transform="rotate(7 256 90)">
+            <path d="M251 34 L255.5 20 L260 34 Z" class="fill-ink" />
+            <rect x="250" y="32" width="11" height="70" class="fill-hot" />
+            <rect x="250" y="46" width="11" height="5" class="fill-white" />
+          </g>
+          <g transform="rotate(16 268 90)" class="fill-none stroke-cocoa" stroke-width="6">
+            <circle cx="262" cy="42" r="10" />
+            <circle cx="284" cy="42" r="10" />
+            <path d="M267 51 L277 90 M279 51 L269 90" stroke-linecap="round" />
+          </g>
+        </g>
+        <path d="M212 82 H274 L268 140 H218 Z" class="fill-cocoa" />
+        <path d="M214 96 H272.5 L271 110 H215 Z" class="fill-hot" />
+        <!-- Cola, marca-textos, calculadora e borracha -->
+        <rect x="288" y="94" width="22" height="46" rx="3" class="fill-white" />
+        <rect x="288" y="108" width="22" height="16" class="fill-pink" />
+        <rect x="290" y="76" width="18" height="20" rx="3" class="fill-hot" />
+        {["fill-yellow", "fill-hot", "fill-pink"].map((color, i) => (
+          <>
+            <path d={`M${325 + i * 19} 72 l9 -6 v10 h-9 Z`} class={color} />
+            <rect x={322 + i * 19} y="76" width="15" height="64" rx="3" class={color} />
+            <rect x={322 + i * 19} y="98" width="15" height="24" class="fill-white" />
+          </>
+        ))}
+        <rect x="384" y="68" width="50" height="72" rx="6" class="fill-cocoa" />
+        <rect x="391" y="76" width="36" height="16" rx="3" class="fill-[#cdeccb]" />
+        {[0, 1, 2].map((row) => [0, 1, 2].map((col) => <rect x={391 + col * 13} y={99 + row * 13} width="10" height="9" rx="2" class={col === 2 ? "fill-hot" : "fill-white"} />))}
+        <rect x="441" y="122" width="36" height="18" rx="4" class="fill-white" />
+        <path d="M445 122 h12 v18 h-12 a4 4 0 0 1 -4 -4 v-10 a4 4 0 0 1 4 -4 Z" class="fill-pink" />
+      </>
+    )
+  }
+</svg>

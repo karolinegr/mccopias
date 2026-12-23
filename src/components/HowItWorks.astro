@@ -1,35 +1,96 @@
 ---
+import FileText from "@lucide/astro/icons/file-text";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
-import { whatsappLink } from "../config";
+import { site, whatsappLink } from "../config";
 
 const steps = [
   { title: "Mande o pedido", text: "Com o arquivo.", color: "bg-amber text-ink" },
-  { title: "Aprove o preço", text: "Só imprimimos com seu OK.", color: "bg-orange text-white" },
-  { title: "Retire no balcão", text: "Não fazemos entregas.", color: "bg-paper text-ink" },
+  { title: "Aprove o preço", text: "Só imprimimos depois disso.", color: "bg-cyan text-ink" },
+  { title: "Espere nosso OK e retire no balcão", text: "Não fazemos entregas.", color: "bg-pink text-white" },
+];
+
+// Conversa de exemplo: as mensagens entram uma por uma quando aparecem na tela
+const chat = [
+  { from: "cliente", file: "tcc.pdf", pages: "48 páginas", text: "Quero 3 cópias coloridas, frente e verso, em A4. Pode encadernar?", delay: "" },
+  {
+    from: "loja",
+    text: "Pode sim! Seu pedido:",
+    order: ["3 cópias de 48 páginas", "A4, colorido", "Frente e verso", "Encadernação"],
+    end: "Já te passo o valor.",
+    delay: "[animation-delay:0.9s]",
+  },
+  { from: "cliente", text: "Fechado, pode fazer!", delay: "[animation-delay:1.8s]" },
+  { from: "loja", tag: "Este é o OK", text: "Pronto! Pode vir retirar no balcão.", delay: "[animation-delay:2.7s]" },
 ];
 ---
 
-<section id="como-funciona" class="bg-cocoa py-14 text-paper md:py-20">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <h2 class="text-4xl font-extrabold sm:text-5xl">Peça pelo <span class="text-amber">WhatsApp</span></h2>
+<section id="como-funciona" class="overflow-hidden bg-cocoa text-white" data-has-whatsapp>
+  <div class="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 md:items-center md:py-24">
+    <div>
+      <h2 class="text-5xl font-extrabold sm:text-6xl">Peça pelo WhatsApp</h2>
 
-    <ol class="mt-8 grid gap-6 md:mt-10 md:grid-cols-3">
-      {
-        steps.map((step, i) => (
-          <li class="flex items-center gap-4">
-            <span class:list={["grid size-14 shrink-0 place-items-center rounded-full font-display text-2xl font-extrabold", step.color]}>{i + 1}</span>
-            <div>
-              <h3 class="text-xl font-bold">{step.title}</h3>
-              <p class="text-paper/70">{step.text}</p>
+      <ol class="mt-8 grid gap-6">
+        {
+          steps.map((step, i) => (
+            <li class="flex items-center gap-4">
+              <span class:list={["grid size-14 shrink-0 place-items-center rounded-full font-display text-2xl font-extrabold", step.color]}>{i + 1}</span>
+              <div>
+                <h3 class="text-xl font-bold leading-tight sm:text-2xl">{step.title}</h3>
+                <p class="text-white/80">{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp mt-9 w-full px-8 py-4 text-lg sm:w-auto">
+        <WhatsAppIcon class="size-6" />
+        Pedir orçamento
+      </a>
+    </div>
+
+    <figure class="mx-auto w-full max-w-md rotate-2 overflow-hidden rounded-3xl bg-[#efe6da] text-ink" data-chat>
+      <figcaption class="flex items-center gap-3 bg-[#0b5c4b] px-5 py-4 text-white">
+        <span class="grid size-11 place-items-center rounded-full bg-white text-[#0b5c4b]"><WhatsAppIcon class="size-6" /></span>
+        <span><strong class="block leading-tight">{site.name}</strong><span class="text-sm text-white/85">Exemplo de conversa</span></span>
+      </figcaption>
+      <div class="grid gap-3 px-4 py-6 sm:px-6">
+        {
+          chat.map((message) => (
+            <div class:list={["bubble w-fit max-w-[85%] rounded-2xl px-4 py-2.5 shadow-sm", message.from === "cliente" ? "justify-self-end rounded-br-sm bg-[#d6f8cb]" : "rounded-bl-sm bg-white", message.delay]}>
+              {message.tag && <p class="mb-1.5 w-fit rounded-md bg-yellow px-2 py-0.5 text-sm font-bold">{message.tag}</p>}
+              {message.file && (
+                <p class="mb-2 flex items-center gap-3 rounded-lg bg-ink/8 px-3 py-2">
+                  <FileText class="size-7 shrink-0 text-pink" aria-hidden="true" />
+                  <span class="leading-tight"><strong class="block font-semibold">{message.file}</strong><span class="text-sm">{message.pages}</span></span>
+                </p>
+              )}
+              <p>{message.text}</p>
+              {message.order && (
+                <ul class="my-2 border-l-4 border-hot pl-3 font-semibold">
+                  {message.order.map((item) => <li>{item}</li>)}
+                </ul>
+              )}
+              {message.end && <p>{message.end}</p>}
             </div>
-          </li>
-        ))
-      }
-    </ol>
-
-    <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp mt-9 w-full py-4 text-base sm:w-auto sm:px-8">
-      <WhatsAppIcon class="size-5" />
-      Pedir orçamento
-    </a>
+          ))
+        }
+      </div>
+    </figure>
   </div>
 </section>
+
+<script>
+  const chat = document.querySelector<HTMLElement>("[data-chat]");
+  if (chat && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    chat.dataset.chat = "espera";
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        chat.dataset.chat = "toca";
+        observer.disconnect();
+      },
+      { threshold: 0.4 },
+    ).observe(chat);
+  }
+</script>

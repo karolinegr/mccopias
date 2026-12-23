@@ -4,17 +4,20 @@ import { marquee } from "../config";
 const dots = ["bg-cyan", "bg-magenta", "bg-yellow", "bg-orange"];
 ---
 
-<div class="overflow-hidden bg-cocoa py-4 text-paper">
-  <div class="flex w-max animate-marquee gap-8 hover:[animation-play-state:paused] font-display text-2xl font-bold sm:text-3xl">
-    {
-      [0, 1].map((copy) =>
-        marquee.map((item, i) => (
-          <span class="flex items-center gap-8 whitespace-nowrap" aria-hidden={copy === 1 ? "true" : undefined}>
-            {item}
-            <span class:list={["size-3 rounded-full", dots[i % dots.length]]} />
-          </span>
-        )),
-      )
-    }
+<!-- Faixa inclinada entre o topo e os serviços -->
+<div class="relative z-10 -my-7 overflow-hidden py-3">
+  <div class="-mx-4 -rotate-2 bg-ink py-4 text-white md:-rotate-1">
+    <div class="flex w-max animate-marquee gap-8 font-display text-2xl font-bold hover:[animation-play-state:paused] sm:text-3xl">
+      {
+        [0, 1].map((copy) =>
+          marquee.map((item, i) => (
+            <span class="flex items-center gap-8 whitespace-nowrap" aria-hidden={copy === 1 ? "true" : undefined}>
+              {item}
+              <span class:list={["size-3.5 rounded-full", dots[i % dots.length]]} />
+            </span>
+          )),
+        )
+      }
+    </div>
   </div>
 </div>

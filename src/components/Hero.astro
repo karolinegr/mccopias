@@ -1,44 +1,44 @@
 ---
 import MapPin from "@lucide/astro/icons/map-pin";
-import HeroArt from "./HeroArt.astro";
+import Clock from "@lucide/astro/icons/clock";
+import PrinterArt from "./PrinterArt.astro";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
 import { site, whatsappLink } from "../config";
 ---
 
-<section class="relative overflow-hidden">
-  <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pb-24 md:pt-16">
-    <div>
+<section class="overflow-hidden bg-cream" data-has-whatsapp>
+  <div class="mx-auto grid max-w-6xl items-center gap-x-8 px-4 pt-7 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pt-6">
+    <div class="md:py-16">
       <h1>
-        <span class="flex items-center gap-2 font-sans text-sm font-semibold uppercase tracking-widest text-ink-soft">
-          <span class="size-2 rounded-full bg-orange"></span>
-          Xerox em {site.address.city}/{site.address.state}
+        <span class="block font-sans font-semibold tracking-normal">
+          Xerox e papelaria em {site.address.city}/{site.address.state}
         </span>
-        <span class="mt-5 block text-[min(2.75rem,12.5vw)] font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
-          Cópias, impressões e papelaria <span class="highlight whitespace-nowrap">num só lugar</span>.
+        <span class="mt-3 block text-[min(3.25rem,12.6vw)] font-extrabold leading-none tracking-[-0.035em] lg:text-7xl">
+          Precisa imprimir? Manda no WhatsApp.
         </span>
       </h1>
 
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp text-base max-[22rem]:px-4">
-          <WhatsAppIcon class="size-5" />
-          Pedir orçamento no WhatsApp
-        </a>
-      </div>
-
-      <!-- Endereço e horário logo no topo: é o que mais se procura no celular -->
-      <a href="#contato" class="mt-6 flex items-start gap-2 text-sm text-ink-soft hover:text-ink">
-        <MapPin class="mt-0.5 size-4 shrink-0 text-orange-deep" aria-hidden="true" />
-        <span>
-          <span class="font-semibold text-ink underline underline-offset-4">{site.address.street}, {site.address.district}</span><br />
-          {site.hours[0].days}, {site.hours[0].time}
-        </span>
+      <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp mt-7 w-full px-8 py-4 text-lg sm:w-auto">
+        <WhatsAppIcon class="size-6" />
+        Pedir orçamento
       </a>
+
+      <ul class="mt-8 grid gap-2 font-semibold">
+        <li>
+          <a href="#contato" class="inline-flex items-center gap-2 underline underline-offset-4">
+            <MapPin class="size-5 shrink-0" aria-hidden="true" />
+            {site.address.street}
+          </a>
+        </li>
+        <li class="flex items-center gap-2">
+          <Clock class="size-5 shrink-0" aria-hidden="true" />
+          {site.hours[0].days}, {site.hours[0].time}
+        </li>
+      </ul>
     </div>
 
-    <!-- Ilustração (SVG leve, sem imagens pesadas) -->
-    <div class="mx-auto aspect-[12/11] w-full max-w-sm md:max-w-md">
-      <HeroArt />
+    <div class="mx-auto mb-8 mt-6 w-full max-w-md md:my-0 md:max-w-none">
+      <PrinterArt />
     </div>
   </div>
 </section>
-
