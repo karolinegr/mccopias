@@ -8,14 +8,13 @@ export default defineConfig({
   site: site.url,
   integrations: [sitemap()],
   security: {
-    // Política de segurança (CSP): bloqueia tudo o que não for do próprio site, menos o mapa
+    // Política de segurança (CSP): bloqueia tudo o que não for do próprio site
     csp: {
       directives: [
         "default-src 'none'",
         "img-src 'self'",
         "font-src 'self'",
         "connect-src 'self'",
-        "frame-src https://www.google.com",
         "form-action 'none'",
         "base-uri 'none'",
       ],

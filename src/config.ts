@@ -18,6 +18,7 @@ export const site = {
   whatsapp: "555332312526",
   whatsappMessage: "Olá! Vim pelo site e gostaria de um orçamento.",
   phoneDisplay: "(53) 3231-2526",
+  email: "mccopias@live.com",
 
   address: {
     street: "Rua Engenheiro Alfredo Huch, 447",
@@ -44,7 +45,6 @@ export const site = {
   },
 };
 
-export const mapsEmbed = `https://www.google.com/maps?q=${site.geo.lat},${site.geo.lng}&z=17&output=embed`;
 export const whatsappLink = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(site.whatsappMessage)}`;
 
 export const services = [

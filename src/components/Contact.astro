@@ -2,11 +2,12 @@
 import { Image } from "astro:assets";
 import MapPin from "@lucide/astro/icons/map-pin";
 import Clock from "@lucide/astro/icons/clock";
+import Mail from "@lucide/astro/icons/mail";
 import Phone from "@lucide/astro/icons/phone";
 import Navigation from "@lucide/astro/icons/navigation";
 import WhatsAppIcon from "./WhatsAppIcon.astro";
 import photo from "../assets/multicopias-xerox-rio-grande.jpg";
-import { site, mapsEmbed, whatsappLink } from "../config";
+import { site, whatsappLink } from "../config";
 
 const { address } = site;
 ---
@@ -29,14 +30,13 @@ const { address } = site;
       </a>
     </div>
 
-    <div class="min-h-80 overflow-hidden rounded-3xl border border-line bg-line lg:col-span-2">
-      <iframe
-        src={mapsEmbed}
-        title={`Mapa com a localização da ${site.name}`}
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        class="size-full min-h-80 border-0"></iframe>
-    </div>
+    <Image
+      src={photo}
+      alt={`Fachada laranja da ${site.name} no ${address.district} de ${address.city}/${address.state}, com toldo "Multi Cópias Xerox"`}
+      widths={[400, 864]}
+      sizes="(min-width: 1024px) 736px, (min-width: 768px) 50vw, 100vw"
+      class="aspect-4/3 size-full rounded-3xl object-cover md:aspect-auto md:h-80 lg:col-span-2"
+    />
 
     <div class="rounded-3xl bg-amber p-6">
       <Clock class="size-7" aria-hidden="true" />
@@ -54,27 +54,22 @@ const { address } = site;
       <p class="mt-4 inline-flex w-fit rounded-full bg-white/50 px-3 py-1 text-sm font-semibold">☀️ {site.hoursNote}</p>
     </div>
 
-    <div class="rounded-3xl bg-brown p-6 text-white">
+    <div class="rounded-3xl bg-brown p-6 text-white lg:col-span-2">
       <Phone class="size-7" aria-hidden="true" />
       <h3 class="mt-6 text-xl font-bold">Telefone e WhatsApp</h3>
       <p class="mt-1 whitespace-nowrap font-display text-3xl font-bold">{site.phoneDisplay}</p>
       <p class="mt-2 text-sm text-white/80">WhatsApp só por mensagem.</p>
       <div class="mt-5 flex flex-wrap gap-2">
-        <a href={`tel:+${site.whatsapp}`} class="btn border border-white/40 px-5 py-2.5 text-sm hover:bg-white/10">
-          <Phone class="size-4" aria-hidden="true" /> Ligar
-        </a>
         <a href={whatsappLink} target="_blank" rel="noopener" class="btn-whatsapp px-5 py-2.5 text-sm">
           <WhatsAppIcon class="size-4" /> Mensagem
         </a>
+        <a href={`tel:+${site.whatsapp}`} class="btn border border-white/40 px-5 py-2.5 text-sm hover:bg-white/10">
+          <Phone class="size-4" aria-hidden="true" /> Ligar
+        </a>
+        <a href={`mailto:${site.email}`} class="btn border border-white/40 px-5 py-2.5 text-sm hover:bg-white/10">
+          <Mail class="size-4" aria-hidden="true" /> {site.email}
+        </a>
       </div>
     </div>
-
-    <Image
-      src={photo}
-      alt={`Fachada laranja da ${site.name} no ${address.district} de ${address.city}/${address.state}, com toldo "Multi Cópias Xerox"`}
-      widths={[400, 800]}
-      sizes="(min-width: 1024px) 33vw, 100vw"
-      class="aspect-4/3 size-full rounded-3xl object-cover md:col-span-2 md:aspect-2/1 lg:col-span-1 lg:aspect-auto"
-    />
   </div>
 </section>

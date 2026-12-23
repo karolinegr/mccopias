@@ -26,6 +26,7 @@ const store = {
   url: `${site.url}/`,
   image: [new URL(storePhoto.src, Astro.site).href, ogImage.href],
   telephone: `+${site.whatsapp}`,
+  email: site.email,
   address: {
     "@type": "PostalAddress",
     streetAddress: site.address.street,
