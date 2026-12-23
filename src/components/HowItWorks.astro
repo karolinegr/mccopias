@@ -5,8 +5,8 @@ import { site, whatsappLink } from "../config";
 
 const steps = [
   { title: "Mande o pedido", text: "Com o arquivo.", color: "bg-amber text-ink" },
-  { title: "Aprove o preço", text: "Só imprimimos com seu OK.", color: "bg-cyan text-ink" },
-  { title: "Retire no balcão", text: "Não fazemos entregas.", color: "bg-pink text-white" },
+  { title: "Aprove o preço", text: "Só imprimimos depois disso.", color: "bg-cyan text-ink" },
+  { title: "Espere nosso OK e retire no balcão", alert: "Só venha quando a gente avisar", text: "Não fazemos entregas.", color: "bg-pink text-white" },
 ];
 
 // Conversa de exemplo: as mensagens entram uma por uma quando aparecem na tela
@@ -20,7 +20,7 @@ const chat = [
     delay: "[animation-delay:0.9s]",
   },
   { from: "cliente", text: "Fechado, pode fazer!", delay: "[animation-delay:1.8s]" },
-  { from: "loja", text: "Pronto! Pode retirar no balcão.", delay: "[animation-delay:2.7s]" },
+  { from: "loja", tag: "Este é o OK", text: "Pronto! Pode vir retirar no balcão.", delay: "[animation-delay:2.7s]" },
 ];
 ---
 
@@ -32,10 +32,11 @@ const chat = [
       <ol class="mt-8 grid gap-6">
         {
           steps.map((step, i) => (
-            <li class="flex items-center gap-4">
+            <li class:list={["flex gap-4", step.alert ? "items-start" : "items-center"]}>
               <span class:list={["grid size-14 shrink-0 place-items-center rounded-full font-display text-2xl font-extrabold", step.color]}>{i + 1}</span>
               <div>
-                <h3 class="text-xl font-bold sm:text-2xl">{step.title}</h3>
+                <h3 class="text-xl font-bold leading-tight sm:text-2xl">{step.title}</h3>
+                {step.alert && <p class="my-2 w-fit text-balance rounded-lg bg-yellow px-3 py-1.5 font-bold leading-tight text-ink">{step.alert}</p>}
                 <p class="text-white/80">{step.text}</p>
               </div>
             </li>
@@ -58,6 +59,7 @@ const chat = [
         {
           chat.map((message) => (
             <div class:list={["bubble w-fit max-w-[85%] rounded-2xl px-4 py-2.5 shadow-sm", message.from === "cliente" ? "justify-self-end rounded-br-sm bg-[#d6f8cb]" : "rounded-bl-sm bg-white", message.delay]}>
+              {message.tag && <p class="mb-1.5 w-fit rounded-md bg-yellow px-2 py-0.5 text-sm font-bold">{message.tag}</p>}
               {message.file && (
                 <p class="mb-2 flex items-center gap-3 rounded-lg bg-ink/8 px-3 py-2">
                   <FileText class="size-7 shrink-0 text-pink" aria-hidden="true" />
